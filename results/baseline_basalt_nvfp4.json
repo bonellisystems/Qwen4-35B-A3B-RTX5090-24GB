@@ -1,68 +1,68 @@
 {
-  "name": "baseline_basalt_nvfp4",
+  "name": "Basalt NVFP4 (256K int8 + MTP spec=8 + dynamic GPU Vision + PLE direct)",
   "url": "http://127.0.0.1:8091",
   "model": "qwen4-35b-a3b",
-  "timestamp": "2026-12-04T09:40:00",
+  "timestamp": "2026-12-04T09:58:12",
   "gpu_idle": {
-    "vram_used_mib": 20824,
+    "vram_used_mib": 20518,
     "vram_total_mib": 24463,
-    "power_w": 4.9,
-    "temp_c": 60,
-    "sm_mhz": 330,
-    "mem_mhz": 405
+    "power_w": 13.99,
+    "temp_c": 58,
+    "sm_mhz": 1507,
+    "mem_mhz": 9001
   },
   "suites": {
     "code": {
-      "passed": 6,
+      "passed": 8,
       "total": 8,
       "items": [
         {
           "id": "code_intervals",
           "pass": true,
           "detail": "PASS",
-          "elapsed_s": 1.1585
+          "elapsed_s": 1.5072
         },
         {
           "id": "code_lru",
           "pass": true,
           "detail": "PASS",
-          "elapsed_s": 1.3497
+          "elapsed_s": 1.2755
         },
         {
           "id": "code_expr",
-          "pass": false,
-          "detail": "  File \"C:\\Users\\Michael\\AppData\\Local\\Temp\\tmpo4llxkfn.py\", line 75, in <module> |     assert eval_expr(\"3 + 2 * 2\") == 7 | AssertionError",
-          "elapsed_s": 2.6716
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 2.8199
         },
         {
           "id": "code_topo",
           "pass": true,
           "detail": "PASS",
-          "elapsed_s": 1.1061
+          "elapsed_s": 1.3386
         },
         {
           "id": "code_sliding_min",
           "pass": true,
           "detail": "PASS",
-          "elapsed_s": 1.1657
+          "elapsed_s": 1.207
         },
         {
           "id": "code_nested_diff",
           "pass": true,
           "detail": "PASS",
-          "elapsed_s": 2.3238
+          "elapsed_s": 2.2363
         },
         {
           "id": "code_brackets_strings",
-          "pass": false,
-          "detail": "  File \"C:\\Users\\Michael\\AppData\\Local\\Temp\\tmp1dzq621x.py\", line 59, in <module> |     assert check_balanced('foo(\"escaped \\\" [ bracket\") + bar(\\'unmatched {\\')') is True | AssertionError",
-          "elapsed_s": 2.1799
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 1.6938
         },
         {
           "id": "code_k_stops",
           "pass": true,
           "detail": "PASS",
-          "elapsed_s": 1.5632
+          "elapsed_s": 1.553
         }
       ]
     },
@@ -75,70 +75,70 @@
           "pass": true,
           "expected": "4",
           "got": "4",
-          "elapsed_s": 3.2716
+          "elapsed_s": 3.3531
         },
         {
           "id": "math_catchup",
           "pass": true,
           "expected": "120",
           "got": "120",
-          "elapsed_s": 0.5767
+          "elapsed_s": 0.5852
         },
         {
           "id": "math_derangements",
           "pass": true,
           "expected": "44",
           "got": "44",
-          "elapsed_s": 2.0364
+          "elapsed_s": 2.0432
         },
         {
           "id": "math_bayes",
           "pass": true,
           "expected": "19/117",
           "got": "19/117",
-          "elapsed_s": 1.6791
+          "elapsed_s": 1.7089
         },
         {
           "id": "math_vram_kv",
           "pass": true,
           "expected": "2635",
           "got": "2635",
-          "elapsed_s": 1.0554
+          "elapsed_s": 1.0646
         },
         {
           "id": "math_stars_bars",
           "pass": true,
           "expected": "220",
           "got": "220",
-          "elapsed_s": 1.3524
+          "elapsed_s": 1.3912
         },
         {
           "id": "math_grid_blocked",
           "pass": true,
           "expected": "34",
           "got": "34",
-          "elapsed_s": 2.7974
+          "elapsed_s": 2.8391
         },
         {
           "id": "math_recurrence",
           "pass": true,
           "expected": "1640",
           "got": "1640",
-          "elapsed_s": 0.9281
+          "elapsed_s": 0.8978
         },
         {
           "id": "math_crt",
           "pass": true,
           "expected": "53",
           "got": "53",
-          "elapsed_s": 1.4697
+          "elapsed_s": 1.4182
         },
         {
           "id": "math_expected_rolls",
           "pass": true,
           "expected": "42",
           "got": "42",
-          "elapsed_s": 2.9506
+          "elapsed_s": 2.9948
         }
       ]
     },
@@ -327,14 +327,14 @@
       "total": 1,
       "item": {
         "pass": true,
-        "elapsed_s": 0.5302,
+        "elapsed_s": 0.5836,
         "text": "Based on the image provided, here are the descriptions:\n\n- **The circle is red.**\n- **The square is blue.**\n- **The two-digit number at the bottom is 47.**",
         "gpu_after": {
           "vram_used_mib": 20824,
           "vram_total_mib": 24463,
-          "power_w": 90.63,
-          "temp_c": 70,
-          "sm_mhz": 1650,
+          "power_w": 92.52,
+          "temp_c": 68,
+          "sm_mhz": 1905,
           "mem_mhz": 11301
         }
       }
@@ -345,10 +345,10 @@
       "items": [
         {
           "id": "ctx16k",
-          "prompt_tokens": 26892,
-          "ttft_s": 3.9762,
-          "client_prefill_tps": 6763.27,
-          "server_prefill_tps": 6854.6,
+          "prompt_tokens": 26885,
+          "ttft_s": 4.017,
+          "client_prefill_tps": 6692.84,
+          "server_prefill_tps": 6783.7,
           "hits": {
             "alpha": true,
             "beta": true,
@@ -357,15 +357,15 @@
           "passed": 3,
           "total": 3,
           "vram_mib": 21128,
-          "power_w": 93.91,
-          "reply": "{\"alpha\": \"ALPHA-3460-1947\", \"beta\": \"BETA-1031-5823\", \"gamma\": \"GAMMA-7606-9061\"}"
+          "power_w": 93.77,
+          "reply": "{\"alpha\": \"ALPHA-7588-1947\", \"beta\": \"BETA-BFF5-5823\", \"gamma\": \"GAMMA-D9DC-9061\"}"
         },
         {
           "id": "ctx48k",
-          "prompt_tokens": 80358,
-          "ttft_s": 12.2297,
-          "client_prefill_tps": 6570.71,
-          "server_prefill_tps": 6619.6,
+          "prompt_tokens": 80354,
+          "ttft_s": 12.6207,
+          "client_prefill_tps": 6366.85,
+          "server_prefill_tps": 6414.2,
           "hits": {
             "alpha": true,
             "beta": true,
@@ -374,100 +374,100 @@
           "passed": 3,
           "total": 3,
           "vram_mib": 21846,
-          "power_w": 92.7,
-          "reply": "{\"alpha\": \"ALPHA-C7B0-1947\", \"beta\": \"BETA-8457-5823\", \"gamma\": \"GAMMA-016C-9061\"}"
+          "power_w": 80.85,
+          "reply": "{\"alpha\": \"ALPHA-726A-1947\", \"beta\": \"BETA-DF9B-5823\", \"gamma\": \"GAMMA-EF87-9061\"}"
         }
       ]
     }
   },
   "speed": {
     "code_512": {
-      "prompt_tokens": 63,
+      "prompt_tokens": 64,
       "completion_tokens": 512,
-      "ttft_s": 0.1654,
-      "gen_s": 2.598,
-      "total_s": 2.7634,
-      "client_decode_tps": 196.69,
-      "client_prefill_tps": 380.96,
-      "server_decode_tps": 197.2,
-      "server_prefill_tps": 525.0,
+      "ttft_s": 1.1199,
+      "gen_s": 2.6512,
+      "total_s": 3.7711,
+      "client_decode_tps": 192.74,
+      "client_prefill_tps": 57.15,
+      "server_decode_tps": 193.3,
+      "server_prefill_tps": 61.3,
       "reasoning_chars": 0,
       "gpu_after": {
         "vram_used_mib": 20824,
         "vram_total_mib": 24463,
-        "power_w": 93.94,
-        "temp_c": 71,
-        "sm_mhz": 1927,
+        "power_w": 95.81,
+        "temp_c": 70,
+        "sm_mhz": 1957,
         "mem_mhz": 9001
       }
     },
     "prose_512": {
-      "prompt_tokens": 71,
+      "prompt_tokens": 73,
       "completion_tokens": 512,
-      "ttft_s": 0.2011,
-      "gen_s": 3.1633,
-      "total_s": 3.3644,
-      "client_decode_tps": 161.54,
-      "client_prefill_tps": 353.01,
-      "server_decode_tps": 161.9,
-      "server_prefill_tps": 571.2,
+      "ttft_s": 0.179,
+      "gen_s": 3.078,
+      "total_s": 3.257,
+      "client_decode_tps": 166.01,
+      "client_prefill_tps": 407.91,
+      "server_decode_tps": 166.4,
+      "server_prefill_tps": 543.2,
       "reasoning_chars": 0,
       "gpu_after": {
         "vram_used_mib": 20824,
         "vram_total_mib": 24463,
-        "power_w": 94.88,
-        "temp_c": 70,
-        "sm_mhz": 1627,
+        "power_w": 93.74,
+        "temp_c": 69,
+        "sm_mhz": 1807,
         "mem_mhz": 9001
       }
     },
     "json_512": {
-      "prompt_tokens": 82,
+      "prompt_tokens": 80,
       "completion_tokens": 512,
-      "ttft_s": 0.2052,
-      "gen_s": 2.4294,
-      "total_s": 2.6346,
-      "client_decode_tps": 210.34,
-      "client_prefill_tps": 399.52,
-      "server_decode_tps": 210.9,
-      "server_prefill_tps": 637.1,
+      "ttft_s": 0.1809,
+      "gen_s": 2.4725,
+      "total_s": 2.6534,
+      "client_decode_tps": 206.68,
+      "client_prefill_tps": 442.22,
+      "server_decode_tps": 207.2,
+      "server_prefill_tps": 590.4,
       "reasoning_chars": 0,
       "gpu_after": {
         "vram_used_mib": 20824,
         "vram_total_mib": 24463,
-        "power_w": 95.18,
-        "temp_c": 71,
-        "sm_mhz": 1710,
+        "power_w": 94.36,
+        "temp_c": 70,
+        "sm_mhz": 1875,
         "mem_mhz": 9001
       }
     },
     "thinking_768": {
       "prompt_tokens": 75,
       "completion_tokens": 768,
-      "ttft_s": 0.2068,
-      "gen_s": 4.2007,
-      "total_s": 4.4076,
-      "client_decode_tps": 182.59,
-      "client_prefill_tps": 362.59,
-      "server_decode_tps": 182.2,
-      "server_prefill_tps": 569.9,
-      "reasoning_chars": 1003,
+      "ttft_s": 0.181,
+      "gen_s": 3.99,
+      "total_s": 4.171,
+      "client_decode_tps": 192.23,
+      "client_prefill_tps": 414.33,
+      "server_decode_tps": 192.5,
+      "server_prefill_tps": 552.7,
+      "reasoning_chars": 952,
       "gpu_after": {
         "vram_used_mib": 20824,
         "vram_total_mib": 24463,
-        "power_w": 93.3,
+        "power_w": 94.19,
         "temp_c": 70,
-        "sm_mhz": 1657,
+        "sm_mhz": 1792,
         "mem_mhz": 9001
       }
     }
   },
   "summary": {
-    "intel_passed": 49,
+    "intel_passed": 51,
     "intel_total": 51,
-    "intel_pct": 96.08,
+    "intel_pct": 100.0,
     "by_suite": {
-      "code": "6/8",
+      "code": "8/8",
       "math": "10/10",
       "mcq": "12/12",
       "instruction_following": "8/8",
@@ -475,6 +475,6 @@
       "vision": "1/1",
       "multi_needle": "6/6"
     },
-    "wall_s": 72.4
+    "wall_s": 82.3
   }
 }
