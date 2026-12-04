@@ -1,0 +1,27 @@
+# Heavy model weights, upstream clones, binaries, and installers (never commit)
+models/
+repos/
+tools/
+_installers/
+build-*/
+*.gguf
+*.gguf_file
+*.basalt
+*.yskn
+*.yq4
+*.ple4
+*.ple8
+*.bin
+*.prof
+*.safetensors
+*.exe
+*.dll
+*.lib
+*.pdb
+*.zip
+*.tar.gz
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.log

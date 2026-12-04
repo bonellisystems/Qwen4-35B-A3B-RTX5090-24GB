@@ -1,0 +1,32 @@
+{
+  "exe": "D:/BUILT-TOOLS/QWEN4-35B-A3B/build-strata/strata.exe",
+  "cwd": "D:/BUILT-TOOLS/QWEN4-35B-A3B",
+  "tokenizer": "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/UD-IQ4_XS/pack-trunk40/tokenizer",
+  "model_name": "qwen4-35b-a3b",
+  "backend": "cuda",
+  "vision": {
+    "exe": "D:/BUILT-TOOLS/QWEN4-35B-A3B/build-strata-vision/bin/strata-vision.exe",
+    "mmproj": "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/mmproj-F16.gguf",
+    "model": "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-trunk40.gguf",
+    "gpu": false
+  },
+  "args": [
+    "--pack", "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/UD-IQ4_XS/pack-trunk40",
+    "--native", "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-trunk40.gguf",
+    "--ple-gguf", "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+    "--ple-io", "ram",
+    "--kv", "int8",
+    "--max-context", "196608",
+    "--vram-reserve-mib", "64",
+    "--expert-profile", "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/UD-IQ4_XS/expert-profile-40x256.bin",
+    "--expert-cache", "10240",
+    "--mtp", "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/MTP/rt-q4_0-dvocab",
+    "--mtp-hnorm", "stream",
+    "--mtp-q4", "all",
+    "--spec", "4",
+    "--spec-min-p", "0.35",
+    "--prefill", "auto",
+    "--vision",
+    "--serve"
+  ]
+}

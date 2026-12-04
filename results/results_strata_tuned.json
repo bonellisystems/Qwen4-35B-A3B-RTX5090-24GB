@@ -1,0 +1,557 @@
+{
+  "name": "strata_sm120_iq4xs_tuned",
+  "url": "http://127.0.0.1:8095",
+  "model": "qwen4-35b-a3b",
+  "gpu_idle": {
+    "vram_used_mib": 23194,
+    "vram_total_mib": 24463,
+    "power_w": 36.04,
+    "temp_c": 54,
+    "sm_mhz": 1162,
+    "mem_mhz": 9001
+  },
+  "tests": {
+    "code_greedy": [
+      {
+        "prompt_tokens": 81,
+        "completion_tokens": 512,
+        "chunks": 445,
+        "ttft_s": 0.1568,
+        "gen_s": 2.0288,
+        "total_s": 2.1855,
+        "client_decode_tps": 251.88,
+        "client_prefill_tps": 516.66,
+        "server_decode_tps": 251.6,
+        "server_prefill_tps": 654.8,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 81,
+          "completion_tokens": 512,
+          "total_tokens": 593,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 81,
+          "prompt_ms": 123.7,
+          "prompt_per_token_ms": 1.527,
+          "prompt_per_second": 654.8,
+          "predicted_n": 512,
+          "predicted_ms": 2034.8,
+          "predicted_per_token_ms": 3.974,
+          "predicted_per_second": 251.6,
+          "draft_n": 443,
+          "draft_n_accepted": 290
+        },
+        "content_preview": "```python\n\"\"\"\nAsync token-bucket rate limiter with thread-safe TTL LRU cache.\n\nThis module provides:\n- TokenBucketRateLimiter: An async-compatible token bucket rate limiter\n- TTLCache: A thread-safe LRU cache with per-entry TTL expiration\n- RateLimitedTTLCache: A combined rate-limited cache facade\n\nUsage:\n    from ratelimit_cache import TokenBucketRateLimiter, TTLCache, RateLimitedTTLCache\n\"\"\"\n\nfr",
+        "reasoning_chars": 0,
+        "content_full": "```python\n\"\"\"\nAsync token-bucket rate limiter with thread-safe TTL LRU cache.\n\nThis module provides:\n- TokenBucketRateLimiter: An async-compatible token bucket rate limiter\n- TTLCache: A thread-safe LRU cache with per-entry TTL expiration\n- RateLimitedTTLCache: A combined rate-limited cache facade\n\nUsage:\n    from ratelimit_cache import TokenBucketRateLimiter, TTLCache, RateLimitedTTLCache\n\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom dataclasses import dataclass, field\nfrom typing import (\n    Any,\n    Callable,\n    Coroutine,\n    Generic,\n    Hashable,\n    Optional,\n    TypeVar,\n)\n\n__all__ = [\n    \"TokenBucketRateLimiter\",\n    \"TTLCache\",\n    \"RateLimitedTTLCache\",\n    \"CacheMiss\",\n    \"RateLimitExceeded\",\n]\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\n# ---------------------------------------------------------------------------\n# Exceptions\n# ---------------------------------------------------------------------------\n\n\nclass CacheMiss(Exception):\n    \"\"\"Raised when a cache lookup fails (key not found or expired).\"\"\"\n\n\nclass RateLimitExceeded(Exception):\n    \"\"\"Raised when the rate limit is exceeded and waiting is disabled.\"\"\"\n\n\n# ---------------------------------------------------------------------------\n# Token Bucket Rate Limiter\n# ---------------------------------------------------------------------------\n\n\n@dataclass\nclass _BucketState:\n    \"\"\"Internal mutable state for a token bucket.\"\"\"\n\n    tokens: float\n    last_refill: float\n\n\nclass TokenBucketRateLimiter:\n    \"\"\"\n    Async-compatible token bucket rate limiter.\n\n    Tokens are refilled continuously at a fixed rate. Callers can either\n    await ``acquire()`` (blocking until a token is available) or call\n    ``try_acquire()`` for a non-blocking attempt.\n\n    Parameters\n    ----------\n    rate : float\n        Sustained token refill rate (tokens per second).\n    capacity : int\n        Maximum number of tokens the bucket can hold.\n    clock : callable, optional\n        A monotonic clock function returning seconds (default: ``time.monotonic``).\n        Useful for testing with fake clocks.\n\n    Examples\n    --------\n    >>> limiter = TokenBucketRateLimiter(rate=10, capacity=10)\n    >>> await limiter.acquire() ",
+        "gpu_after": {
+          "vram_used_mib": 23194,
+          "vram_total_mib": 24463,
+          "power_w": 95.4,
+          "temp_c": 59,
+          "sm_mhz": 1672,
+          "mem_mhz": 9001
+        }
+      },
+      {
+        "prompt_tokens": 79,
+        "completion_tokens": 512,
+        "chunks": 457,
+        "ttft_s": 0.1557,
+        "gen_s": 1.9622,
+        "total_s": 2.1179,
+        "client_decode_tps": 260.42,
+        "client_prefill_tps": 507.36,
+        "server_decode_tps": 260.2,
+        "server_prefill_tps": 637.6,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 79,
+          "completion_tokens": 512,
+          "total_tokens": 591,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 79,
+          "prompt_ms": 123.9,
+          "prompt_per_token_ms": 1.568,
+          "prompt_per_second": 637.6,
+          "predicted_n": 512,
+          "predicted_ms": 1967.7,
+          "predicted_per_token_ms": 3.843,
+          "predicted_per_second": 260.2,
+          "draft_n": 471,
+          "draft_n_accepted": 297
+        },
+        "content_preview": "```python\n\"\"\"\nAsync token-bucket rate limiter and thread-safe TTL LRU cache.\n\nThis module provides:\n- TokenBucketRateLimiter: An async rate limiter using the token bucket algorithm.\n- TTLCache: A thread-safe LRU cache with per-entry TTL expiration.\n\nBoth components are fully type-annotated and include comprehensive docstrings.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport threadin",
+        "reasoning_chars": 0,
+        "content_full": "```python\n\"\"\"\nAsync token-bucket rate limiter and thread-safe TTL LRU cache.\n\nThis module provides:\n- TokenBucketRateLimiter: An async rate limiter using the token bucket algorithm.\n- TTLCache: A thread-safe LRU cache with per-entry TTL expiration.\n\nBoth components are fully type-annotated and include comprehensive docstrings.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport threading\nimport time\nfrom collections import OrderedDict\nfrom dataclasses import dataclass, field\nfrom typing import Any, Generic, Hashable, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\n# ---------------------------------------------------------------------------\n# Token Bucket Rate Limiter\n# ---------------------------------------------------------------------------\n\n\nclass TokenBucketRateLimiter:\n    \"\"\"Async token-bucket rate limiter.\n\n    Tokens are added at a constant rate up to a maximum capacity.\n    Each ``acquire`` call consumes one token; if no tokens are available\n    the caller awaits until one is replenished.\n\n    Args:\n        rate: Number of tokens added per second.\n        capacity: Maximum number of tokens the bucket can hold.\n        initial_tokens: Starting token count (defaults to capacity).\n\n    Example:\n        limiter = TokenBucketRateLimiter(rate=10, capacity=10)\n        async with limiter:\n            await do_work()\n    \"\"\"\n\n    __slots__ = (\"_rate\", \"_capacity\", \"_tokens\", \"_last_refill\", \"_lock\", \"_event\")\n\n    def __init__(\n        self,\n        rate: float,\n        capacity: float,\n        initial_tokens: float | None = None,\n    ) -> None:\n        if rate <= 0:\n            raise ValueError(\"rate must be positive\")\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self._rate: float = rate\n        self._capacity: float = capacity\n        self._tokens: float = initial_tokens if initial_tokens is not None else capacity\n        self._last_refill: float = time.monotonic()\n        self._lock: asyncio.Lock = asyncio.Lock()\n        self._event: asyncio.Event = asyncio.Event()\n        self._event.set()  # Initially available if tokens exist\n\n    @property\n    def rate(self) -> float:\n        \"\"\"Tokens replenished per second.\"\"\"\n        return self",
+        "gpu_after": {
+          "vram_used_mib": 23194,
+          "vram_total_mib": 24463,
+          "power_w": 93.9,
+          "temp_c": 59,
+          "sm_mhz": 1612,
+          "mem_mhz": 11301
+        }
+      }
+    ],
+    "prose_greedy": [
+      {
+        "prompt_tokens": 91,
+        "completion_tokens": 512,
+        "chunks": 504,
+        "ttft_s": 0.162,
+        "gen_s": 2.2124,
+        "total_s": 2.3744,
+        "client_decode_tps": 230.97,
+        "client_prefill_tps": 561.71,
+        "server_decode_tps": 230.9,
+        "server_prefill_tps": 703.2,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 91,
+          "completion_tokens": 512,
+          "total_tokens": 603,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 91,
+          "prompt_ms": 129.4,
+          "prompt_per_token_ms": 1.422,
+          "prompt_per_second": 703.2,
+          "predicted_n": 512,
+          "predicted_ms": 2217.6,
+          "predicted_per_token_ms": 4.331,
+          "predicted_per_second": 230.9,
+          "draft_n": 385,
+          "draft_n_accepted": 247
+        },
+        "content_preview": "# Hybrid-Attention Mixture-of-Experts Architectures for Million-Token Context Windows on Consumer Hardware\n\n## Abstract\n\nThe pursuit of million-token context windows in large language models has traditionally been constrained by the quadratic memory and compute costs of self-attention, the parameter explosion of dense models, and the bandwidth limitations of consumer-grade GPU memory. A new genera",
+        "reasoning_chars": 0,
+        "content_full": "# Hybrid-Attention Mixture-of-Experts Architectures for Million-Token Context Windows on Consumer Hardware\n\n## Abstract\n\nThe pursuit of million-token context windows in large language models has traditionally been constrained by the quadratic memory and compute costs of self-attention, the parameter explosion of dense models, and the bandwidth limitations of consumer-grade GPU memory. A new generation of architectures\u2014hybrid-attention Mixture-of-Experts (MoE) language models\u2014addresses these constraints through the synergistic combination of four key innovations: linear recurrent attention layers that provide O(n) context accumulation, sparse top-k attention layers that activate only the most relevant key-value pairs, n-gram embedding tables that compress local lexical patterns into fixed-size lookup structures, and multi-token prediction heads that improve training signal density without increasing inference cost. Together, these components form a system in which a model with trillions of total parameters can operate within the 8\u201324 GB VRAM envelope of consumer GPUs like the NVIDIA RTX 4090 or AMD RX 7900 XTX, while attending to sequences exceeding one million tokens. This essay examines each component in detail, explains how they interact, and analyzes the engineering trade-offs that make this architecture class viable on hardware previously considered incapable of supporting such context lengths.\n\n## 1. The Context Window Problem and the Consumer Hardware Constraint\n\n### 1.1 Why Million Tokens Matter\n\nCurrent production language models typically support context windows ranging from 4K to 128K tokens. Extending this to one million tokens unlocks capabilities that are otherwise impossible: ingestion of entire codebases, full-length novels, hours of transcribed audio, or complete legal archives within a single forward pass. The practical value is not merely volumetric\u2014long-range dependencies between distant tokens enable more coherent reasoning, better retrieval-augmented generation without external indices, and the elimination of chunking heuristics that introduce information loss.\n\n### 1.2 The Quadratic Wall\n\nStandard transformer self-attention computes a dense n\u00d7n attention matrix for a sequence of length n. At n = 1,000,000, this matrix contains 10\u00b9\u00b2 entries. Even at 4 bytes per entry (FP32), a single attention head requires 4 TB of memory for the attention matrix alone. The compute cost scales as O(n\u00b2\u00b7d), where d is the hidden dimension, making full attention at this scale intractable even on multi-GPU clusters, let alone consumer hardware.\n\n###",
+        "gpu_after": {
+          "vram_used_mib": 23194,
+          "vram_total_mib": 24463,
+          "power_w": 94.85,
+          "temp_c": 60,
+          "sm_mhz": 1597,
+          "mem_mhz": 11301
+        }
+      },
+      {
+        "prompt_tokens": 91,
+        "completion_tokens": 512,
+        "chunks": 498,
+        "ttft_s": 0.1387,
+        "gen_s": 2.2038,
+        "total_s": 2.3425,
+        "client_decode_tps": 231.87,
+        "client_prefill_tps": 656.23,
+        "server_decode_tps": 231.8,
+        "server_prefill_tps": 703.2,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 91,
+          "completion_tokens": 512,
+          "total_tokens": 603,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 91,
+          "prompt_ms": 129.4,
+          "prompt_per_token_ms": 1.422,
+          "prompt_per_second": 703.2,
+          "predicted_n": 512,
+          "predicted_ms": 2208.9,
+          "predicted_per_token_ms": 4.314,
+          "predicted_per_second": 231.8,
+          "draft_n": 444,
+          "draft_n_accepted": 251
+        },
+        "content_preview": "# Hybrid-Attention Mixture-of-Experts Architectures for Million-Token Context Windows on Consumer Hardware\n\n## Abstract\n\nThe pursuit of million-token context windows in large language models has traditionally been constrained by the quadratic memory and compute costs of self-attention, the parameter explosion of dense models, and the hardware limitations of consumer-grade GPUs. A new generation of",
+        "reasoning_chars": 0,
+        "content_full": "# Hybrid-Attention Mixture-of-Experts Architectures for Million-Token Context Windows on Consumer Hardware\n\n## Abstract\n\nThe pursuit of million-token context windows in large language models has traditionally been constrained by the quadratic memory and compute costs of self-attention, the parameter explosion of dense models, and the hardware limitations of consumer-grade GPUs. A new generation of architectures\u2014hybrid-attention Mixture-of-Experts (MoE) language models\u2014addresses these constraints by synthesizing four complementary mechanisms: linear recurrent attention layers for O(n) context processing, sparse top-k attention layers for selective high-fidelity retrieval, n-gram embedding tables for efficient local pattern matching, and multi-token prediction heads for improved training signal density. This essay provides a detailed technical analysis of how these components interact, the mathematical foundations underlying each mechanism, and the systems-level engineering that enables deployment on consumer GPUs with limited VRAM.\n\n---\n\n## 1. Introduction and Motivation\n\n### 1.1 The Context Window Problem\n\nTransformer-based language models have achieved remarkable capabilities, but their standard self-attention mechanism scales as O(n\u00b2) in both time and memory with respect to sequence length n. For a million-token context, this translates to approximately 10\u00b9\u00b2 attention operations per layer\u2014a computational burden that exceeds the capacity of even datacenter-grade hardware, let alone consumer GPUs such as the NVIDIA RTX 4090 (24 GB VRAM) or RTX 3090 (24 GB VRAM).\n\nSimultaneously, dense models require all parameters to be active for every token processed, creating a direct tradeoff between model capacity and inference cost. A 70-billion-parameter dense model requires approximately 140 GB in FP16\u2014far beyond consumer GPU memory.\n\n### 1.2 The Hybrid-Attention MoE Thesis\n\nThe hybrid-attention MoE paradigm resolves these tensions through a principle of **computational heterogeneity**: not all tokens require the same computational treatment, and not all contextual information requires the same representational machinery. By combining:\n\n1. **Linear recurrent layers** that process long-range context in O(n) time with fixed memory\n2. **Sparse top-k attention layers** that perform exact, high-fidelity retrieval over a bounded window\n3. **N-gram embedding tables** that capture local lexical patterns with negligible compute\n4. **Multi-token prediction heads** that improve training efficiency and inference throughput\n\n...these architectures can maintain coherent representations across million-token contexts while keeping active parameter counts and memory",
+        "gpu_after": {
+          "vram_used_mib": 23194,
+          "vram_total_mib": 24463,
+          "power_w": 95.7,
+          "temp_c": 61,
+          "sm_mhz": 1800,
+          "mem_mhz": 11301
+        }
+      }
+    ],
+    "structured_json": [
+      {
+        "prompt_tokens": 94,
+        "completion_tokens": 512,
+        "chunks": 469,
+        "ttft_s": 0.159,
+        "gen_s": 1.7961,
+        "total_s": 1.955,
+        "client_decode_tps": 284.51,
+        "client_prefill_tps": 591.33,
+        "server_decode_tps": 284.2,
+        "server_prefill_tps": 688.6,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 94,
+          "completion_tokens": 512,
+          "total_tokens": 606,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 94,
+          "prompt_ms": 136.5,
+          "prompt_per_token_ms": 1.452,
+          "prompt_per_second": 688.6,
+          "predicted_n": 512,
+          "predicted_ms": 1801.5,
+          "predicted_per_token_ms": 3.519,
+          "predicted_per_second": 284.2,
+          "draft_n": 444,
+          "draft_n_accepted": 323
+        },
+        "content_preview": "```json\n[\n  {\n    \"id\": \"bench-001\",\n    \"gpu_name\": \"NVIDIA RTX 4090\",\n    \"vram_gb\": 24,\n    \"engine\": \"vLLM\",\n    \"quant_format\": \"FP8\",\n    \"context_len\": 4096,\n    \"kv_dtype\": \"FP16\",\n    \"decode_tps\": 142.3,\n    \"prefill_tps\": 8750.0,\n    \"mtp_acceptance_pct\": 78.5,\n    \"notes\": \"Llama-3-8B, batch_size=1, speculative decoding enabled\"\n  },\n  {\n    \"id\": \"bench-002\",\n    \"gpu_name\": \"NVIDIA A",
+        "reasoning_chars": 0,
+        "content_full": "```json\n[\n  {\n    \"id\": \"bench-001\",\n    \"gpu_name\": \"NVIDIA RTX 4090\",\n    \"vram_gb\": 24,\n    \"engine\": \"vLLM\",\n    \"quant_format\": \"FP8\",\n    \"context_len\": 4096,\n    \"kv_dtype\": \"FP16\",\n    \"decode_tps\": 142.3,\n    \"prefill_tps\": 8750.0,\n    \"mtp_acceptance_pct\": 78.5,\n    \"notes\": \"Llama-3-8B, batch_size=1, speculative decoding enabled\"\n  },\n  {\n    \"id\": \"bench-002\",\n    \"gpu_name\": \"NVIDIA A100-SXM4-80GB\",\n    \"vram_gb\": 80,\n    \"engine\": \"TensorRT-LLM\",\n    \"quant_format\": \"INT8\",\n    \"context_len\": 8192,\n    \"kv_dtype\": \"FP8\",\n    \"decode_tps\": 198.7,\n    \"prefill_tps\": 14200.0,\n    \"mtp_acceptance_pct\": 82.1,\n    \"notes\": \"Mistral-7B, batch_size=4, paged attention enabled\"\n  },\n  {\n    \"id\": \"bench-003\",\n    \"gpu_name\": \"AMD MI300X\",\n    \"vram_gb\": 192,\n    \"engine\": \"vLLM\",\n    \"quant_format\": \"FP16\",\n    \"context_len\": 32768,\n    \"kv_dtype\": \"FP16\",\n    \"decode_tps\": 87.4,\n    \"prefill_tps\": 6100.0,\n    \"mtp_acceptance_pct\": 71.2,\n    \"notes\": \"Mixtral-8x7B, batch_size=1, ROCm 6.1\"\n  },\n  {\n    \"id\": \"bench-004\",\n    \"gpu_name\": \"NVIDIA H100-SXM",
+        "gpu_after": {
+          "vram_used_mib": 23194,
+          "vram_total_mib": 24463,
+          "power_w": 93.53,
+          "temp_c": 61,
+          "sm_mhz": 1762,
+          "mem_mhz": 9001
+        }
+      },
+      {
+        "prompt_tokens": 94,
+        "completion_tokens": 512,
+        "chunks": 469,
+        "ttft_s": 0.1732,
+        "gen_s": 1.9646,
+        "total_s": 2.1378,
+        "client_decode_tps": 260.11,
+        "client_prefill_tps": 542.68,
+        "server_decode_tps": 259.8,
+        "server_prefill_tps": 670.9,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 94,
+          "completion_tokens": 512,
+          "total_tokens": 606,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 94,
+          "prompt_ms": 140.1,
+          "prompt_per_token_ms": 1.49,
+          "prompt_per_second": 670.9,
+          "predicted_n": 512,
+          "predicted_ms": 1970.9,
+          "predicted_per_token_ms": 3.849,
+          "predicted_per_second": 259.8,
+          "draft_n": 453,
+          "draft_n_accepted": 317
+        },
+        "content_preview": "```json\n[\n  {\n    \"id\": \"bench-001\",\n    \"gpu_name\": \"NVIDIA RTX 4090\",\n    \"vram_gb\": 24,\n    \"engine\": \"vLLM\",\n    \"quant_format\": \"FP8\",\n    \"context_len\": 4096,\n    \"kv_dtype\": \"fp16\",\n    \"decode_tps\": 142.3,\n    \"prefill_tps\": 8750.0,\n    \"mtp_acceptance_pct\": 0.0,\n    \"notes\": \"Baseline single-GPU run, batch_size=1, llama-3-8b\"\n  },\n  {\n    \"id\": \"bench-002\",\n    \"gpu_name\": \"NVIDIA RTX 409",
+        "reasoning_chars": 0,
+        "content_full": "```json\n[\n  {\n    \"id\": \"bench-001\",\n    \"gpu_name\": \"NVIDIA RTX 4090\",\n    \"vram_gb\": 24,\n    \"engine\": \"vLLM\",\n    \"quant_format\": \"FP8\",\n    \"context_len\": 4096,\n    \"kv_dtype\": \"fp16\",\n    \"decode_tps\": 142.3,\n    \"prefill_tps\": 8750.0,\n    \"mtp_acceptance_pct\": 0.0,\n    \"notes\": \"Baseline single-GPU run, batch_size=1, llama-3-8b\"\n  },\n  {\n    \"id\": \"bench-002\",\n    \"gpu_name\": \"NVIDIA RTX 4090\",\n    \"vram_gb\": 24,\n    \"engine\": \"llama.cpp\",\n    \"quant_format\": \"Q4_K_M\",\n    \"context_len\": 8192,\n    \"kv_dtype\": \"q8_0\",\n    \"decode_tps\": 98.7,\n    \"prefill_tps\": 4320.5,\n    \"mtp_acceptance_pct\": 0.0,\n    \"notes\": \"GGUF quantized, CPU offload disabled, llama-3-8b\"\n  },\n  {\n    \"id\": \"bench-003\",\n    \"gpu_name\": \"NVIDIA A100-SXM4-80GB\",\n    \"vram_gb\": 80,\n    \"engine\": \"TensorRT-LLM\",\n    \"quant_format\": \"FP8\",\n    \"context_len\": 32768,\n    \"kv_dtype\": \"fp8\",\n    \"decode_tps\": 310.5,\n    \"prefill_tps\": 22400.0,\n    \"mtp_acceptance_pct\": 0.0,\n    \"notes\": \"In-flight batching enabled, batch_size=8, mixtral-8x7b\"\n  },\n  {\n    \"id\": \"bench-004\",\n    \"gpu_name\": \"NVIDIA H100-SXM5",
+        "gpu_after": {
+          "vram_used_mib": 23194,
+          "vram_total_mib": 24463,
+          "power_w": 93.77,
+          "temp_c": 61,
+          "sm_mhz": 1845,
+          "mem_mhz": 9001
+        }
+      }
+    ],
+    "thinking_reasoning": [
+      {
+        "prompt_tokens": 169,
+        "completion_tokens": 1024,
+        "chunks": 1006,
+        "ttft_s": 0.1872,
+        "gen_s": 4.0389,
+        "total_s": 4.2261,
+        "client_decode_tps": 253.29,
+        "client_prefill_tps": 902.9,
+        "server_decode_tps": 250.9,
+        "server_prefill_tps": 900.4,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 169,
+          "completion_tokens": 1024,
+          "total_tokens": 1193,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 529
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 169,
+          "prompt_ms": 187.7,
+          "prompt_per_token_ms": 1.111,
+          "prompt_per_second": 900.4,
+          "predicted_n": 1024,
+          "predicted_ms": 4008.8,
+          "predicted_per_token_ms": 3.985,
+          "predicted_per_second": 250.9,
+          "draft_n": 974,
+          "draft_n_accepted": 589
+        },
+        "content_preview": "## Step 1 \u2014 Recurrent state (Gated DeltaNet layers)\n\nGated DeltaNet's state is **constant in size** \u2014 it does not grow with sequence length (the whole point of a fixed-size recurrent memory).\n\n$$30 \\text{ layers} \\times 2.5\\ \\text{MiB/layer} = 75\\ \\text{MiB}$$\n\n## Step 2 \u2014 QSA KV cache (10 layers)\n\nPer token, per layer:\n\n$$\\underbrace{2}_{\\text{KV heads}} \\times \\underbrace{256}_{\\text{head dim}} ",
+        "reasoning_chars": 1266,
+        "content_full": "## Step 1 \u2014 Recurrent state (Gated DeltaNet layers)\n\nGated DeltaNet's state is **constant in size** \u2014 it does not grow with sequence length (the whole point of a fixed-size recurrent memory).\n\n$$30 \\text{ layers} \\times 2.5\\ \\text{MiB/layer} = 75\\ \\text{MiB}$$\n\n## Step 2 \u2014 QSA KV cache (10 layers)\n\nPer token, per layer:\n\n$$\\underbrace{2}_{\\text{KV heads}} \\times \\underbrace{256}_{\\text{head dim}} \\times \\underbrace{1\\ \\text{B}}_{\\text{FP8}} \\times \\underbrace{2}_{K\\ \\text{and}\\ V} = 1024\\ \\text{B} = 1\\ \\text{KiB/token/layer}$$\n\nAt 262,144 tokens (= 2\u00b9\u2078):\n\n$$2^{18} \\times 2^{10}\\ \\text{B} = 2^{28}\\ \\text{B} = 256\\ \\text{MiB per layer}$$\n\nAcross 10 layers:\n\n$$10 \\times 256\\ \\text{MiB} = 2560\\ \\text{MiB}$$\n\n## Step 3 \u2014 Total KV cache + recurrent state\n\n$$2560 + 75 = \\boxed{2635\\ \\text{MiB}}\\ (\\approx 2.573\\ \\text{GiB})$$\n\nNote the split: the KV portion scales linearly with context (2560 MiB), while the 75 MiB of DeltaNet state is paid once regardless of whether you run 1K or 262K tokens.\n\n## Step 4 \u2014 Headroom in the 24 GB budget\n\n$$19{,}700\\ (\\text{weights}) + 2{,}635\\ (\\text{KV + state}) = 22{,}335\\ \\text{MiB}$$\n\n$$24{,}137 - 22{,}335 = \\",
+        "gpu_after": {
+          "vram_used_mib": 23194,
+          "vram_total_mib": 24463,
+          "power_w": 94.96,
+          "temp_c": 63,
+          "sm_mhz": 1650,
+          "mem_mhz": 11301
+        }
+      },
+      {
+        "prompt_tokens": 172,
+        "completion_tokens": 1024,
+        "chunks": 997,
+        "ttft_s": 0.1886,
+        "gen_s": 3.9744,
+        "total_s": 4.163,
+        "client_decode_tps": 257.4,
+        "client_prefill_tps": 911.91,
+        "server_decode_tps": 257.3,
+        "server_prefill_tps": 1101.9,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 172,
+          "completion_tokens": 1024,
+          "total_tokens": 1196,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 480
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 172,
+          "prompt_ms": 156.1,
+          "prompt_per_token_ms": 0.908,
+          "prompt_per_second": 1101.9,
+          "predicted_n": 1024,
+          "predicted_ms": 3979.6,
+          "predicted_per_token_ms": 3.886,
+          "predicted_per_second": 257.3,
+          "draft_n": 988,
+          "draft_n_accepted": 608
+        },
+        "content_preview": "## Setup\n\nTwo memory consumers scale differently:\n\n| Component | Scaling | Count |\n|---|---|---|\n| Gated DeltaNet recurrent state | **fixed** (independent of sequence length) | 30 layers \u00d7 2.5 MiB |\n| QSA KV cache | **linear** in tokens | 10 layers |\n\n(Batch = 1, single sequence, FP8 = 1 byte/element.)\n\n---\n\n## Step 1 \u2014 KV cache per token, per QSA layer\n\nK and V are stored separately, each with 2 ",
+        "reasoning_chars": 1071,
+        "content_full": "## Setup\n\nTwo memory consumers scale differently:\n\n| Component | Scaling | Count |\n|---|---|---|\n| Gated DeltaNet recurrent state | **fixed** (independent of sequence length) | 30 layers \u00d7 2.5 MiB |\n| QSA KV cache | **linear** in tokens | 10 layers |\n\n(Batch = 1, single sequence, FP8 = 1 byte/element.)\n\n---\n\n## Step 1 \u2014 KV cache per token, per QSA layer\n\nK and V are stored separately, each with 2 heads \u00d7 256 dim:\n\n- K: 2 \u00d7 256 \u00d7 1 B = **512 B**\n- V: 2 \u00d7 256 \u00d7 1 B = **512 B**\n- Total: 512 + 512 = **1,024 B/token/layer** (= exactly 1 KiB)\n\n## Step 2 \u2014 KV cache per QSA layer at 262,144 tokens\n\n$$1{,}024 \\text{ B} \\times 262{,}144 = 268{,}435{,}456 \\text{ B}$$\n\nConvert to MiB (1 MiB = 1,048,576 B):\n\n$$\\frac{268{,}435{,}456}{1{,}048{,}576} = 256 \\text{ MiB per layer}$$\n\n(Shortcut: 1 KiB \u00d7 262,144 tokens = 262,144 KiB = 256 MiB.)\n\n## Step 3 \u2014 All 10 QSA layers\n\n$$10 \\times 256 = \\mathbf{2{,}560 \\text{ MiB}}$$\n\n## Step 4 \u2014 Recurrent state (30 DeltaNet layers)\n\nFixed size, so length is irrelevant:\n\n$$30 \\times 2.5 = \\mathbf{75 \\text{ MiB}}$$\n\n## Step 5 \u2014 Cache + state total\n\n$$2{,}560 + 75 = \\mathbf{2{,}635 \\text{ MiB}}$$\n\n## Step 6 \u2014 Total footprint\n\n$$19{,}700 \\text{ (weights)} +",
+        "gpu_after": {
+          "vram_used_mib": 23194,
+          "vram_total_mib": 24463,
+          "power_w": 93.42,
+          "temp_c": 63,
+          "sm_mhz": 1740,
+          "mem_mhz": 9001
+        }
+      }
+    ],
+    "pp2048": {
+      "prompt_tokens": 6044,
+      "completion_tokens": 15,
+      "chunks": 14,
+      "ttft_s": 1.4746,
+      "gen_s": 0.0471,
+      "total_s": 1.5217,
+      "client_decode_tps": 297.23,
+      "client_prefill_tps": 4098.79,
+      "server_decode_tps": 286.3,
+      "server_prefill_tps": 4200.1,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 6044,
+        "completion_tokens": 15,
+        "total_tokens": 6059,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 6044,
+        "prompt_ms": 1439.0,
+        "prompt_per_token_ms": 0.238,
+        "prompt_per_second": 4200.1,
+        "predicted_n": 15,
+        "predicted_ms": 52.4,
+        "predicted_per_token_ms": 3.493,
+        "predicted_per_second": 286.3,
+        "draft_n": 13,
+        "draft_n_accepted": 9
+      },
+      "content_preview": "QUANTUM-3CE1E6-4291",
+      "reasoning_chars": 0,
+      "content_full": "QUANTUM-3CE1E6-4291",
+      "gpu_after": {
+        "vram_used_mib": 23208,
+        "vram_total_mib": 24463,
+        "power_w": 94.99,
+        "temp_c": 66,
+        "sm_mhz": 1732,
+        "mem_mhz": 11301
+      },
+      "needle": "QUANTUM-3CE1E6-4291",
+      "needle_hit": true
+    },
+    "pp8192": {
+      "prompt_tokens": 23900,
+      "completion_tokens": 15,
+      "chunks": 14,
+      "ttft_s": 5.5104,
+      "gen_s": 0.0458,
+      "total_s": 5.5562,
+      "client_decode_tps": 305.59,
+      "client_prefill_tps": 4337.24,
+      "server_decode_tps": 293.0,
+      "server_prefill_tps": 4372.2,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 23900,
+        "completion_tokens": 15,
+        "total_tokens": 23915,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 23900,
+        "prompt_ms": 5466.4,
+        "prompt_per_token_ms": 0.229,
+        "prompt_per_second": 4372.2,
+        "predicted_n": 15,
+        "predicted_ms": 51.2,
+        "predicted_per_token_ms": 3.413,
+        "predicted_per_second": 293.0,
+        "draft_n": 12,
+        "draft_n_accepted": 9
+      },
+      "content_preview": "QUANTUM-97DC17-4291",
+      "reasoning_chars": 0,
+      "content_full": "QUANTUM-97DC17-4291",
+      "gpu_after": {
+        "vram_used_mib": 23248,
+        "vram_total_mib": 24463,
+        "power_w": 94.38,
+        "temp_c": 65,
+        "sm_mhz": 1657,
+        "mem_mhz": 11301
+      },
+      "needle": "QUANTUM-97DC17-4291",
+      "needle_hit": true
+    },
+    "pp16384": {
+      "prompt_tokens": 47690,
+      "completion_tokens": 15,
+      "chunks": 14,
+      "ttft_s": 11.0779,
+      "gen_s": 0.0477,
+      "total_s": 11.1256,
+      "client_decode_tps": 293.59,
+      "client_prefill_tps": 4304.98,
+      "server_decode_tps": 281.4,
+      "server_prefill_tps": 4326.6,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 47690,
+        "completion_tokens": 15,
+        "total_tokens": 47705,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 47690,
+        "prompt_ms": 11022.5,
+        "prompt_per_token_ms": 0.231,
+        "prompt_per_second": 4326.6,
+        "predicted_n": 15,
+        "predicted_ms": 53.3,
+        "predicted_per_token_ms": 3.553,
+        "predicted_per_second": 281.4,
+        "draft_n": 11,
+        "draft_n_accepted": 9
+      },
+      "content_preview": "QUANTUM-855AC2-4291",
+      "reasoning_chars": 0,
+      "content_full": "QUANTUM-855AC2-4291",
+      "gpu_after": {
+        "vram_used_mib": 23248,
+        "vram_total_mib": 24463,
+        "power_w": 85.01,
+        "temp_c": 65,
+        "sm_mhz": 787,
+        "mem_mhz": 11301
+      },
+      "needle": "QUANTUM-855AC2-4291",
+      "needle_hit": true
+    }
+  }
+}
