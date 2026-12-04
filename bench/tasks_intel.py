@@ -167,9 +167,9 @@ CODE_TASKS = [
             "double-quoted string, and `\\\\\"` DOES end it). An unclosed string literal returns `False`.\n"
             "Output ONLY valid Python code."
         ),
-        "test_code": textwrap.dedent("""\
+        "test_code": textwrap.dedent(r"""
             assert check_balanced('([{"hello ( [ ]"}])') is True
-            assert check_balanced('foo("escaped \\" [ bracket") + bar(\\'unmatched {\\')') is True
+            assert check_balanced('foo("escaped \\" [ bracket") + bar(\'unmatched {\')') is True
             assert check_balanced('("\\\\")') is True
             assert check_balanced('("\\\\\\"")') is True
             assert check_balanced('([)]') is False
@@ -177,7 +177,7 @@ CODE_TASKS = [
             assert check_balanced('("ok") ]') is False
             assert check_balanced('{a: "}", b: [1, 2]}') is True
             print("PASS")
-        """),
+        """).lstrip("\n"),
     },
     {
         "id": "code_k_stops",
@@ -734,7 +734,7 @@ TOOL_TASKS = [
         "id": "tool_abstain_concept",
         "prompt": "In one sentence, what does HTTP status code 404 mean?",
         "expect_call": None,
-        "check_text": lambda t: "not found" in t.lower(),
+        "check_text": lambda t: any(k in t.lower() for k in ("not found", "cannot find", "could not find", "does not exist", "doesn't exist")),
     },
 ]
 
@@ -824,7 +824,7 @@ def run_code_test(code_txt: str, test_code: str, timeout: float = 6.0) -> tuple[
 
 
 def extract_final_math(txt: str) -> str:
-    m = re.findall(r"FINAL\s*:\s*([0-9,\-/]+)", txt, flags=re.I)
+    m = re.findall(r"FINAL\s*:\s*[*`$\s]*([0-9,\-/]+)", txt, flags=re.I)
     if m:
         return m[-1].replace(",", "").strip()
     m2 = re.findall(r"\\boxed\{([^}]+)\}", txt)

@@ -2,7 +2,7 @@
   "version": 2,
   "engine": {
     "resident-experts": true,
-    "ple-io": "ram",
+    "ple-io": "direct",
     "spec": 8,
     "prefill": "auto",
     "prompt-cache": 4,

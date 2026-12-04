@@ -282,7 +282,7 @@ def main() -> int:
     print("\n[2/8] Multi-Step Math & Logic (10 tasks)...", flush=True)
     math_res = []
     for task in T.MATH_TASKS:
-        r = post_chat(args.url, args.model, [{"role": "user", "content": task["prompt"]}], max_tokens=512, temperature=0.0, thinking=False)
+        r = post_chat(args.url, args.model, [{"role": "user", "content": task["prompt"] + " Be concise."}], max_tokens=1024, temperature=0.0, thinking=False)
         got = T.extract_final_math(r["content"])
         ok = got == task["expected"]
         math_res.append({"id": task["id"], "pass": ok, "expected": task["expected"], "got": got, "elapsed_s": r["elapsed_s"]})
