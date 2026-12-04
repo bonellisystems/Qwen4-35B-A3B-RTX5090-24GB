@@ -2,17 +2,18 @@
   "version": 2,
   "engine": {
     "resident-experts": true,
+    "resident-budget-gib": 8,
     "ple-io": "direct",
-    "ple-row-cache": 16777216,
+    "ple-row-cache": 4194304,
     "drafter": "dflash2",
     "spec": 8,
-    "prefill": "auto",
+    "prefill": "auto:32768",
     "prompt-cache": 4,
-    "checkpoint-pool-mib": 2048,
+    "checkpoint-pool-mib": 1024,
     "vram-reserve-mib": 512,
-    "conversation-cache-mib": 8192,
+    "conversation-cache-mib": 4096,
     "conversation-cache-slots": 8,
-    "conversation-cache-min-free-mib": 8192,
+    "conversation-cache-min-free-mib": 4096,
     "conversation-cache-min-tokens": 10000
   },
   "models": [
