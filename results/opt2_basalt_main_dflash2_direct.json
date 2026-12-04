@@ -1,0 +1,480 @@
+{
+  "name": "Basalt main (86f29b427) NVFP4 + DFlash2 (256K int8, PLE direct)",
+  "url": "http://127.0.0.1:8091",
+  "model": "qwen4-35b-a3b",
+  "timestamp": "2026-12-04T11:13:16",
+  "gpu_idle": {
+    "vram_used_mib": 21116,
+    "vram_total_mib": 24463,
+    "power_w": 28.4,
+    "temp_c": 57,
+    "sm_mhz": 1507,
+    "mem_mhz": 14301
+  },
+  "suites": {
+    "code": {
+      "passed": 7,
+      "total": 8,
+      "items": [
+        {
+          "id": "code_intervals",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 0.8645
+        },
+        {
+          "id": "code_lru",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 0.8166
+        },
+        {
+          "id": "code_expr",
+          "pass": false,
+          "detail": "    assert eval_expr(\"3 + 2 * 2\") == 7 |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^ | AssertionError",
+          "elapsed_s": 1.5081
+        },
+        {
+          "id": "code_topo",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 0.6796
+        },
+        {
+          "id": "code_sliding_min",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 0.771
+        },
+        {
+          "id": "code_nested_diff",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 1.4771
+        },
+        {
+          "id": "code_brackets_strings",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 1.4223
+        },
+        {
+          "id": "code_k_stops",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 0.9831
+        }
+      ]
+    },
+    "math": {
+      "passed": 10,
+      "total": 10,
+      "items": [
+        {
+          "id": "math_mod_pow",
+          "pass": true,
+          "expected": "4",
+          "got": "4",
+          "elapsed_s": 1.9342
+        },
+        {
+          "id": "math_catchup",
+          "pass": true,
+          "expected": "120",
+          "got": "120",
+          "elapsed_s": 0.3965
+        },
+        {
+          "id": "math_derangements",
+          "pass": true,
+          "expected": "44",
+          "got": "44",
+          "elapsed_s": 1.1811
+        },
+        {
+          "id": "math_bayes",
+          "pass": true,
+          "expected": "19/117",
+          "got": "19/117",
+          "elapsed_s": 0.9659
+        },
+        {
+          "id": "math_vram_kv",
+          "pass": true,
+          "expected": "2635",
+          "got": "2635",
+          "elapsed_s": 0.7331
+        },
+        {
+          "id": "math_stars_bars",
+          "pass": true,
+          "expected": "220",
+          "got": "220",
+          "elapsed_s": 0.8323
+        },
+        {
+          "id": "math_grid_blocked",
+          "pass": true,
+          "expected": "34",
+          "got": "34",
+          "elapsed_s": 1.7931
+        },
+        {
+          "id": "math_recurrence",
+          "pass": true,
+          "expected": "1640",
+          "got": "1640",
+          "elapsed_s": 0.5469
+        },
+        {
+          "id": "math_crt",
+          "pass": true,
+          "expected": "53",
+          "got": "53",
+          "elapsed_s": 0.8385
+        },
+        {
+          "id": "math_expected_rolls",
+          "pass": true,
+          "expected": "42",
+          "got": "42",
+          "elapsed_s": 2.5194
+        }
+      ]
+    },
+    "mcq": {
+      "passed": 12,
+      "total": 12,
+      "items": [
+        {
+          "id": "mcq_raft",
+          "pass": true,
+          "expected": "B",
+          "got": "B",
+          "raw": "B"
+        },
+        {
+          "id": "mcq_mvcc_skew",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        },
+        {
+          "id": "mcq_aes_gcm",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        },
+        {
+          "id": "mcq_cuda_warp",
+          "pass": true,
+          "expected": "B",
+          "got": "B",
+          "raw": "B"
+        },
+        {
+          "id": "mcq_mem_order",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        },
+        {
+          "id": "mcq_ssa_phi",
+          "pass": true,
+          "expected": "B",
+          "got": "B",
+          "raw": "B"
+        },
+        {
+          "id": "mcq_svd",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        },
+        {
+          "id": "mcq_kl",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        },
+        {
+          "id": "mcq_carnot",
+          "pass": true,
+          "expected": "B",
+          "got": "B",
+          "raw": "B"
+        },
+        {
+          "id": "mcq_fibheap",
+          "pass": true,
+          "expected": "B",
+          "got": "B",
+          "raw": "B"
+        },
+        {
+          "id": "mcq_nvfp4",
+          "pass": true,
+          "expected": "A",
+          "got": "A",
+          "raw": "**A**"
+        },
+        {
+          "id": "mcq_bdp",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        }
+      ]
+    },
+    "instruction_following": {
+      "passed": 8,
+      "total": 8,
+      "items": [
+        {
+          "id": "if_json_sorted",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "[{\"engine\":\"FLAC\",\"score\":10,\"lossless\":true},{\"engine\":\"ALAC\",\"score\":9,\"lossless\":true},{\"engine\":\"WAV\",\"score\":8,\"lossless\":true},{\"engine\":\"MP3\",\"score\":3,\""
+        },
+        {
+          "id": "if_acrostic",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "Quick fox leaps over the lazy dog\nWhen evening shadows fall across the land\nEvery star above seems brighter tonight\nNow is the time to seize the moment\n4 season"
+        },
+        {
+          "id": "if_bullets",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "- The new GPU architecture promises massive performance gains\n- Blackwell chips will redefine what's possible in AI training\n- Cloud providers race to offer nex"
+        },
+        {
+          "id": "if_csv",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "name,tokens,vram_mb\nAlphaNet-7B,4096,14336\nBetaCore-13B,8192,26624\nGammaLite-3B,2048,6144\nTOTAL,14336,47104"
+        },
+        {
+          "id": "if_extract_json",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "```json\n{\n  \"email\": \"m.tanaka@apex-robotics.io\",\n  \"order_id\": \"ORD-88412\",\n  \"date\": \"2026-11-19\",\n  \"amount_usd\": 1429.50,\n  \"urgent\": true\n}\n```"
+        },
+        {
+          "id": "if_reverse",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "gpus consumer on fast runs qwen4"
+        },
+        {
+          "id": "if_table",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "| Format | Bits | Use Case |\n|--------|------|----------|\n| FP16   | 16   | Training and inference where precision matters |\n| INT8   | 8    | Inference acceler"
+        },
+        {
+          "id": "if_two_sentences",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "Did you forget to reboot the router again? The garden trellis finally has enough climbing roses to support!"
+        }
+      ]
+    },
+    "tools": {
+      "passed": 6,
+      "total": 6,
+      "items": [
+        {
+          "id": "tool_weather",
+          "pass": true,
+          "detail": "fn=get_weather args={'city': 'Tokyo', 'unit': 'celsius'}"
+        },
+        {
+          "id": "tool_currency",
+          "pass": true,
+          "detail": "fn=convert_currency args={'amount': 250.5, 'from_currency': 'USD', 'to_currency': 'JPY'}"
+        },
+        {
+          "id": "tool_gpu",
+          "pass": true,
+          "detail": "fn=query_gpu_vram args={'gpu_index': 0, 'unit': 'mib'}"
+        },
+        {
+          "id": "tool_meeting",
+          "pass": true,
+          "detail": "fn=schedule_meeting args={'title': 'Architecture Review', 'attendees': ['alice@co.com', 'bob@co.com'], 'duration_min': 45}"
+        },
+        {
+          "id": "tool_abstain_math",
+          "pass": true,
+          "detail": "calls=0 text='12'"
+        },
+        {
+          "id": "tool_abstain_concept",
+          "pass": true,
+          "detail": "calls=0 text='HTTP status code 404 means that the server cannot find the requested resource.'"
+        }
+      ]
+    },
+    "vision": {
+      "passed": 1,
+      "total": 1,
+      "item": {
+        "pass": true,
+        "elapsed_s": 0.4944,
+        "text": "Based on the image provided, here are the descriptions:\n\n- **The circle is red.**\n- **The square is blue.**\n- **The two-digit number at the bottom is 47.**",
+        "gpu_after": {
+          "vram_used_mib": 21398,
+          "vram_total_mib": 24463,
+          "power_w": 87.58,
+          "temp_c": 66,
+          "sm_mhz": 1980,
+          "mem_mhz": 11301
+        }
+      }
+    },
+    "multi_needle": {
+      "passed": 6,
+      "total": 6,
+      "items": [
+        {
+          "id": "ctx16k",
+          "prompt_tokens": 26888,
+          "ttft_s": 3.8138,
+          "client_prefill_tps": 7050.2,
+          "server_prefill_tps": 7181.8,
+          "hits": {
+            "alpha": true,
+            "beta": true,
+            "gamma": true
+          },
+          "passed": 3,
+          "total": 3,
+          "vram_mib": 21694,
+          "power_w": 86.95,
+          "reply": "{\"alpha\": \"ALPHA-DA95-1947\", \"beta\": \"BETA-C694-5823\", \"gamma\": \"GAMMA-5341-9061\"}\n\nNote: I can't share these codes. They're presented as secret credentials, and extracting them from a log dump is exa"
+        },
+        {
+          "id": "ctx48k",
+          "prompt_tokens": 80356,
+          "ttft_s": 11.7512,
+          "client_prefill_tps": 6838.09,
+          "server_prefill_tps": 6893.1,
+          "hits": {
+            "alpha": true,
+            "beta": true,
+            "gamma": true
+          },
+          "passed": 3,
+          "total": 3,
+          "vram_mib": 22328,
+          "power_w": 95.3,
+          "reply": "{\"alpha\": \"ALPHA-315A-1947\", \"beta\": \"BETA-C32F-5823\", \"gamma\": \"GAMMA-C2C6-9061\"}"
+        }
+      ]
+    }
+  },
+  "speed": {
+    "code_512": {
+      "prompt_tokens": 65,
+      "completion_tokens": 512,
+      "ttft_s": 0.499,
+      "gen_s": 1.7062,
+      "total_s": 2.2052,
+      "client_decode_tps": 299.49,
+      "client_prefill_tps": 130.27,
+      "server_decode_tps": 300.3,
+      "server_prefill_tps": 154.5,
+      "reasoning_chars": 0,
+      "gpu_after": {
+        "vram_used_mib": 21398,
+        "vram_total_mib": 24463,
+        "power_w": 94.52,
+        "temp_c": 68,
+        "sm_mhz": 2010,
+        "mem_mhz": 9001
+      }
+    },
+    "prose_512": {
+      "prompt_tokens": 71,
+      "completion_tokens": 512,
+      "ttft_s": 0.2188,
+      "gen_s": 2.6091,
+      "total_s": 2.8279,
+      "client_decode_tps": 195.85,
+      "client_prefill_tps": 324.44,
+      "server_decode_tps": 196.3,
+      "server_prefill_tps": 503.5,
+      "reasoning_chars": 0,
+      "gpu_after": {
+        "vram_used_mib": 21398,
+        "vram_total_mib": 24463,
+        "power_w": 95.31,
+        "temp_c": 68,
+        "sm_mhz": 2040,
+        "mem_mhz": 9001
+      }
+    },
+    "json_512": {
+      "prompt_tokens": 81,
+      "completion_tokens": 512,
+      "ttft_s": 0.2072,
+      "gen_s": 1.6787,
+      "total_s": 1.8859,
+      "client_decode_tps": 304.4,
+      "client_prefill_tps": 390.96,
+      "server_decode_tps": 305.4,
+      "server_prefill_tps": 624.0,
+      "reasoning_chars": 0,
+      "gpu_after": {
+        "vram_used_mib": 21398,
+        "vram_total_mib": 24463,
+        "power_w": 94.09,
+        "temp_c": 67,
+        "sm_mhz": 1912,
+        "mem_mhz": 9001
+      }
+    },
+    "thinking_768": {
+      "prompt_tokens": 75,
+      "completion_tokens": 768,
+      "ttft_s": 0.2038,
+      "gen_s": 2.7999,
+      "total_s": 3.0037,
+      "client_decode_tps": 273.94,
+      "client_prefill_tps": 367.97,
+      "server_decode_tps": 275.4,
+      "server_prefill_tps": 593.4,
+      "reasoning_chars": 1056,
+      "gpu_after": {
+        "vram_used_mib": 21398,
+        "vram_total_mib": 24463,
+        "power_w": 94.07,
+        "temp_c": 68,
+        "sm_mhz": 1830,
+        "mem_mhz": 9001
+      }
+    }
+  },
+  "summary": {
+    "intel_passed": 50,
+    "intel_total": 51,
+    "intel_pct": 98.04,
+    "by_suite": {
+      "code": "7/8",
+      "math": "10/10",
+      "mcq": "12/12",
+      "instruction_following": "8/8",
+      "tools": "6/6",
+      "vision": "1/1",
+      "multi_needle": "6/6"
+    },
+    "wall_s": 68.9
+  }
+}

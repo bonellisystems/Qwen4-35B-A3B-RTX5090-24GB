@@ -3,6 +3,8 @@
   "engine": {
     "resident-experts": true,
     "ple-io": "direct",
+    "ple-row-cache": 16777216,
+    "drafter": "dflash2",
     "spec": 8,
     "prefill": "auto",
     "prompt-cache": 4,
@@ -16,10 +18,10 @@
   "models": [
     {
       "alias": "qwen4-35b-a3b",
-      "model": "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/basalt/Qwen4-35B-A3B-NVFP4.basalt",
+      "model": "../models/basalt/Qwen4-35B-A3B-NVFP4.basalt",
       "gpu": "0",
       "kv": "int8",
-      "max-context": 262144,
+      "max-context": 524288,
       "max-running": 1,
       "vision": "dynamic",
       "reasoning-budget-tokens": 65536,
