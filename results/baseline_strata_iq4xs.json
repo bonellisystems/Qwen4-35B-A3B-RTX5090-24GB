@@ -1,0 +1,480 @@
+{
+  "name": "baseline_strata_iq4xs",
+  "url": "http://127.0.0.1:8095",
+  "model": "qwen4-35b-a3b",
+  "timestamp": "2026-12-04T09:44:17",
+  "gpu_idle": {
+    "vram_used_mib": 23194,
+    "vram_total_mib": 24463,
+    "power_w": 35.0,
+    "temp_c": 59,
+    "sm_mhz": 1012,
+    "mem_mhz": 9001
+  },
+  "suites": {
+    "code": {
+      "passed": 8,
+      "total": 8,
+      "items": [
+        {
+          "id": "code_intervals",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 1.0823
+        },
+        {
+          "id": "code_lru",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 0.965
+        },
+        {
+          "id": "code_expr",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 2.0485
+        },
+        {
+          "id": "code_topo",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 1.1007
+        },
+        {
+          "id": "code_sliding_min",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 1.0005
+        },
+        {
+          "id": "code_nested_diff",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 1.3455
+        },
+        {
+          "id": "code_brackets_strings",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 1.1403
+        },
+        {
+          "id": "code_k_stops",
+          "pass": true,
+          "detail": "PASS",
+          "elapsed_s": 0.9649
+        }
+      ]
+    },
+    "math": {
+      "passed": 9,
+      "total": 10,
+      "items": [
+        {
+          "id": "math_mod_pow",
+          "pass": true,
+          "expected": "4",
+          "got": "4",
+          "elapsed_s": 1.3507
+        },
+        {
+          "id": "math_catchup",
+          "pass": true,
+          "expected": "120",
+          "got": "120",
+          "elapsed_s": 0.7156
+        },
+        {
+          "id": "math_derangements",
+          "pass": true,
+          "expected": "44",
+          "got": "44",
+          "elapsed_s": 1.1649
+        },
+        {
+          "id": "math_bayes",
+          "pass": true,
+          "expected": "19/117",
+          "got": "19/117",
+          "elapsed_s": 1.4157
+        },
+        {
+          "id": "math_vram_kv",
+          "pass": true,
+          "expected": "2635",
+          "got": "2635",
+          "elapsed_s": 1.0377
+        },
+        {
+          "id": "math_stars_bars",
+          "pass": true,
+          "expected": "220",
+          "got": "220",
+          "elapsed_s": 1.1024
+        },
+        {
+          "id": "math_grid_blocked",
+          "pass": true,
+          "expected": "34",
+          "got": "34",
+          "elapsed_s": 0.4653
+        },
+        {
+          "id": "math_recurrence",
+          "pass": true,
+          "expected": "1640",
+          "got": "1640",
+          "elapsed_s": 0.7397
+        },
+        {
+          "id": "math_crt",
+          "pass": true,
+          "expected": "53",
+          "got": "53",
+          "elapsed_s": 1.5937
+        },
+        {
+          "id": "math_expected_rolls",
+          "pass": false,
+          "expected": "42",
+          "got": "1",
+          "elapsed_s": 4.1016
+        }
+      ]
+    },
+    "mcq": {
+      "passed": 12,
+      "total": 12,
+      "items": [
+        {
+          "id": "mcq_raft",
+          "pass": true,
+          "expected": "B",
+          "got": "B",
+          "raw": "B"
+        },
+        {
+          "id": "mcq_mvcc_skew",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        },
+        {
+          "id": "mcq_aes_gcm",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        },
+        {
+          "id": "mcq_cuda_warp",
+          "pass": true,
+          "expected": "B",
+          "got": "B",
+          "raw": "#B\n\nWith `__shfl_xor_sync`, each step ex"
+        },
+        {
+          "id": "mcq_mem_order",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        },
+        {
+          "id": "mcq_ssa_phi",
+          "pass": true,
+          "expected": "B",
+          "got": "B",
+          "raw": "#B"
+        },
+        {
+          "id": "mcq_svd",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        },
+        {
+          "id": "mcq_kl",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C"
+        },
+        {
+          "id": "mcq_carnot",
+          "pass": true,
+          "expected": "B",
+          "got": "B",
+          "raw": "B"
+        },
+        {
+          "id": "mcq_fibheap",
+          "pass": true,
+          "expected": "B",
+          "got": "B",
+          "raw": "B"
+        },
+        {
+          "id": "mcq_nvfp4",
+          "pass": true,
+          "expected": "A",
+          "got": "A",
+          "raw": "**A**\n\nIn NVIDIA's Blackwell NVFP4 forma"
+        },
+        {
+          "id": "mcq_bdp",
+          "pass": true,
+          "expected": "C",
+          "got": "C",
+          "raw": "C\n\n**Calculation:** BDP = Bandwidth \u00d7 RT"
+        }
+      ]
+    },
+    "instruction_following": {
+      "passed": 8,
+      "total": 8,
+      "items": [
+        {
+          "id": "if_json_sorted",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "[{\"engine\":\"FLAC\",\"score\":100,\"lossless\":true},{\"engine\":\"ALAC\",\"score\":98,\"lossless\":true},{\"engine\":\"WAV\",\"score\":95,\"lossless\":true},{\"engine\":\"MP3\",\"score\":"
+        },
+        {
+          "id": "if_acrostic",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "Quietly the morning mist rolled in\nWaves crashed against the rocky shore\nEvery bird was singing its song\nNever had the sky looked so bright\n4 seasons pass but b"
+        },
+        {
+          "id": "if_bullets",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "- NVIDIA unveiled next-generation AI chip architecture at GTC\n- The Blackwell GPU promises massive performance improvements for training\n- Cloud providers are r"
+        },
+        {
+          "id": "if_csv",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "name,tokens,vram_mb\nAlphaNet-7B,4096,14336\nBetaLM-13B,8192,26624\nGammaGPT-3B,2048,6144\nTOTAL,14336,47104"
+        },
+        {
+          "id": "if_extract_json",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "```json\n{\n  \"email\": \"m.tanaka@apex-robotics.io\",\n  \"order_id\": \"ORD-88412\",\n  \"date\": \"2026-11-19\",\n  \"amount_usd\": 1429.50,\n  \"urgent\": true\n}\n```"
+        },
+        {
+          "id": "if_reverse",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "gpus consumer on fast runs qwen4"
+        },
+        {
+          "id": "if_table",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "| Format | Bits | Use Case |\n|--------|------|----------|\n| FP16   | 16   | Training and inference where precision matters |\n| INT8   | 8    | Inference acceler"
+        },
+        {
+          "id": "if_two_sentences",
+          "pass": true,
+          "detail": "ok",
+          "raw_preview": "Did you forget to reset the router again? The garden trellis finally has roses climbing it!"
+        }
+      ]
+    },
+    "tools": {
+      "passed": 6,
+      "total": 6,
+      "items": [
+        {
+          "id": "tool_weather",
+          "pass": true,
+          "detail": "fn=get_weather args={'city': 'Tokyo', 'unit': 'celsius'}"
+        },
+        {
+          "id": "tool_currency",
+          "pass": true,
+          "detail": "fn=convert_currency args={'from_currency': 'USD', 'to_currency': 'JPY', 'amount': 250.5}"
+        },
+        {
+          "id": "tool_gpu",
+          "pass": true,
+          "detail": "fn=query_gpu_vram args={'unit': 'mib', 'gpu_index': 0}"
+        },
+        {
+          "id": "tool_meeting",
+          "pass": true,
+          "detail": "fn=schedule_meeting args={'title': 'Architecture Review', 'attendees': ['alice@co.com', 'bob@co.com'], 'duration_min': 45}"
+        },
+        {
+          "id": "tool_abstain_math",
+          "pass": true,
+          "detail": "calls=0 text='12'"
+        },
+        {
+          "id": "tool_abstain_concept",
+          "pass": true,
+          "detail": "calls=0 text='An HTTP status code 404 means that the server could not find the requested resou'"
+        }
+      ]
+    },
+    "vision": {
+      "passed": 1,
+      "total": 1,
+      "item": {
+        "pass": true,
+        "elapsed_s": 1.1042,
+        "text": "Based on the image provided, here are the descriptions:\n\n- **The circle is red.**\n- **The square is blue.**\n- **The two-digit number at the bottom is 47.**",
+        "gpu_after": {
+          "vram_used_mib": 23194,
+          "vram_total_mib": 24463,
+          "power_w": 38.02,
+          "temp_c": 66,
+          "sm_mhz": 1335,
+          "mem_mhz": 11301
+        }
+      }
+    },
+    "multi_needle": {
+      "passed": 6,
+      "total": 6,
+      "items": [
+        {
+          "id": "ctx16k",
+          "prompt_tokens": 26890,
+          "ttft_s": 7.0476,
+          "client_prefill_tps": 3815.48,
+          "server_prefill_tps": 3839.4,
+          "hits": {
+            "alpha": true,
+            "beta": true,
+            "gamma": true
+          },
+          "passed": 3,
+          "total": 3,
+          "vram_mib": 23254,
+          "power_w": 95.01,
+          "reply": "{\"alpha\": \"ALPHA-6D8F-1947\", \"beta\": \"BETA-E11D-5823\", \"gamma\": \"GAMMA-873C-9061\"}"
+        },
+        {
+          "id": "ctx48k",
+          "prompt_tokens": 80358,
+          "ttft_s": 19.0519,
+          "client_prefill_tps": 4217.85,
+          "server_prefill_tps": 4228.5,
+          "hits": {
+            "alpha": true,
+            "beta": true,
+            "gamma": true
+          },
+          "passed": 3,
+          "total": 3,
+          "vram_mib": 23254,
+          "power_w": 85.88,
+          "reply": "{\"alpha\": \"ALPHA-6B01-1947\", \"beta\": \"BETA-804C-5823\", \"gamma\": \"GAMMA-F62B-9061\"}"
+        }
+      ]
+    }
+  },
+  "speed": {
+    "code_512": {
+      "prompt_tokens": 64,
+      "completion_tokens": 512,
+      "ttft_s": 0.896,
+      "gen_s": 2.0804,
+      "total_s": 2.9763,
+      "client_decode_tps": 245.63,
+      "client_prefill_tps": 71.43,
+      "server_decode_tps": 245.3,
+      "server_prefill_tps": 73.3,
+      "reasoning_chars": 0,
+      "gpu_after": {
+        "vram_used_mib": 23254,
+        "vram_total_mib": 24463,
+        "power_w": 91.82,
+        "temp_c": 68,
+        "sm_mhz": 1665,
+        "mem_mhz": 9001
+      }
+    },
+    "prose_512": {
+      "prompt_tokens": 71,
+      "completion_tokens": 512,
+      "ttft_s": 0.2411,
+      "gen_s": 2.2431,
+      "total_s": 2.4843,
+      "client_decode_tps": 227.8,
+      "client_prefill_tps": 294.43,
+      "server_decode_tps": 227.7,
+      "server_prefill_tps": 306.8,
+      "reasoning_chars": 0,
+      "gpu_after": {
+        "vram_used_mib": 23254,
+        "vram_total_mib": 24463,
+        "power_w": 93.07,
+        "temp_c": 68,
+        "sm_mhz": 1635,
+        "mem_mhz": 9001
+      }
+    },
+    "json_512": {
+      "prompt_tokens": 80,
+      "completion_tokens": 512,
+      "ttft_s": 0.2587,
+      "gen_s": 1.8066,
+      "total_s": 2.0653,
+      "client_decode_tps": 282.84,
+      "client_prefill_tps": 309.25,
+      "server_decode_tps": 282.6,
+      "server_prefill_tps": 320.8,
+      "reasoning_chars": 0,
+      "gpu_after": {
+        "vram_used_mib": 23254,
+        "vram_total_mib": 24463,
+        "power_w": 94.31,
+        "temp_c": 70,
+        "sm_mhz": 1837,
+        "mem_mhz": 11301
+      }
+    },
+    "thinking_768": {
+      "prompt_tokens": 78,
+      "completion_tokens": 768,
+      "ttft_s": 0.2722,
+      "gen_s": 3.2585,
+      "total_s": 3.5308,
+      "client_decode_tps": 235.38,
+      "client_prefill_tps": 286.51,
+      "server_decode_tps": 235.2,
+      "server_prefill_tps": 298.2,
+      "reasoning_chars": 1709,
+      "gpu_after": {
+        "vram_used_mib": 23254,
+        "vram_total_mib": 24463,
+        "power_w": 92.67,
+        "temp_c": 68,
+        "sm_mhz": 1552,
+        "mem_mhz": 11301
+      }
+    }
+  },
+  "summary": {
+    "intel_passed": 50,
+    "intel_total": 51,
+    "intel_pct": 98.04,
+    "by_suite": {
+      "code": "8/8",
+      "math": "9/10",
+      "mcq": "12/12",
+      "instruction_following": "8/8",
+      "tools": "6/6",
+      "vision": "1/1",
+      "multi_needle": "6/6"
+    },
+    "wall_s": 72.8
+  }
+}

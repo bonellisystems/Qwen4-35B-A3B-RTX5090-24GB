@@ -14,7 +14,7 @@
     "--pack", "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/UD-IQ4_XS/pack-trunk40",
     "--native", "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-trunk40.gguf",
     "--ple-gguf", "D:/BUILT-TOOLS/QWEN4-35B-A3B/models/unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
-    "--ple-io", "ram",
+    "--ple-io", "mmap",
     "--kv", "int8",
     "--max-context", "196608",
     "--vram-reserve-mib", "64",
