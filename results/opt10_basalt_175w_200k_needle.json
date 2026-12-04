@@ -1,0 +1,23 @@
+{
+  "prompt_tokens": 196008,
+  "ttft_s": 25.2041,
+  "server_prefill_tps": 7833.5,
+  "client_prefill_tps": 7776.83,
+  "server_decode_tps": 256.3,
+  "hits": {
+    "alpha": true,
+    "beta": true,
+    "gamma": true
+  },
+  "passed": 3,
+  "total": 3,
+  "gpu_after": {
+    "vram_used_mib": 23544,
+    "vram_total_mib": 24463,
+    "power_w": 141.5,
+    "temp_c": 81,
+    "sm_mhz": 2092,
+    "mem_mhz": 11301
+  },
+  "reply": "```json\n{\"alpha\": \"ALPHA-69D6-1947\", \"beta\": \"BETA-7862-5823\", \"gamma\": \"GAMMA-9BF8-9061\"}\n```"
+}
