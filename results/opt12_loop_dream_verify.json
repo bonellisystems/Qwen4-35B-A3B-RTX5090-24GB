@@ -1,0 +1,126 @@
+{
+  "d1_stream": {
+    "model": "qwen4-35b-a3b",
+    "tokens": 512,
+    "ttft_s": 0.13,
+    "wall_s": 1.692,
+    "stream_tok_s": 327.7,
+    "server_tok_s": 328.3
+  },
+  "d2_stream": {
+    "model": "qwen4-35b-a3b-loop",
+    "tokens": 512,
+    "ttft_s": 1.858,
+    "wall_s": 2.86,
+    "stream_tok_s": 510.9,
+    "server_tok_s": 511.8
+  },
+  "router_status": {
+    "model": "qwen4-35b-a3b",
+    "loop_alias": "qwen4-35b-a3b-loop",
+    "backends": [
+      {
+        "name": "basalt1",
+        "url": "http://127.0.0.1:8091",
+        "healthy": true,
+        "loaded": true,
+        "max_context": 524288,
+        "images": true,
+        "health_ms": 1.1,
+        "inflight": 0,
+        "total_requests": 54,
+        "total_errors": 0
+      }
+    ],
+    "stats": {
+      "d1_requests": 1,
+      "d2_loop_requests": 53,
+      "d2_revisions": 10,
+      "d2_short_circuits": 7,
+      "anthropic_requests": 0,
+      "dream_reloads": 0,
+      "started_at": 1796573353.519713
+    },
+    "dreaming_hints": {}
+  },
+  "dreaming_verification": [
+    {
+      "timestamp_utc": "2026-12-06T16:10:31.856064+00:00",
+      "effective_tier": 2,
+      "default_tier": 2,
+      "tier3_opt_in": false,
+      "results": [
+        {
+          "tier": 1,
+          "status": "ok",
+          "downtime_s": 0.0,
+          "promoted": true,
+          "traces_scanned": 52,
+          "unique_prefixes": 51,
+          "hot_prefixes": 6,
+          "kv_prewarmed": 6,
+          "d2_revisions_logged": 10,
+          "elapsed_s": 1.12
+        },
+        {
+          "tier": 2,
+          "status": "ok",
+          "downtime_s": 0.0,
+          "promoted": true,
+          "reloaded": true,
+          "prefix_pins": 6,
+          "canary_tok_s": 622.2,
+          "canary_ok": true,
+          "enforced_w": 175.0,
+          "nvpcf_175w_ok": true,
+          "gpu_temp_c": 72,
+          "elapsed_s": 0.76
+        }
+      ]
+    },
+    {
+      "timestamp_utc": "2026-12-06T16:10:32.855740+00:00",
+      "effective_tier": 3,
+      "default_tier": 2,
+      "tier3_opt_in": false,
+      "results": [
+        {
+          "tier": 1,
+          "status": "dry_run_ok",
+          "downtime_s": 0.0,
+          "promoted": false,
+          "traces_scanned": 59,
+          "unique_prefixes": 58,
+          "hot_prefixes": 6,
+          "kv_prewarmed": 0,
+          "d2_revisions_logged": 10,
+          "elapsed_s": 0.01
+        },
+        {
+          "tier": 2,
+          "status": "dry_run_ok",
+          "downtime_s": 0.0,
+          "promoted": false,
+          "reloaded": false,
+          "prefix_pins": 6,
+          "canary_tok_s": 627.7,
+          "canary_ok": true,
+          "enforced_w": 175.0,
+          "nvpcf_175w_ok": true,
+          "gpu_temp_c": 70,
+          "elapsed_s": 0.66
+        },
+        {
+          "tier": 3,
+          "status": "dry_run_ok",
+          "downtime_s": 0.0,
+          "promoted": false,
+          "bench_script_exists": true,
+          "min_51check_score": 50,
+          "target_url": "http://127.0.0.1:8090",
+          "elapsed_s": 0.0
+        }
+      ]
+    }
+  ]
+}

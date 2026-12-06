@@ -1,0 +1,39 @@
+# Qwen4-35B-A3B RTX 5090 Laptop (24 GB) Nighttime Dreaming Configuration
+# Auto-copied to %USERPROFILE%\.qwen4\dreaming.toml on first run
+
+[general]
+# Default Tier 2: Episodic Memory + KV Pre-Warm + Router Calibration + DFlash2 & 175W NVPCF Canary (0.0s downtime)
+tier = 2
+# Tier 3 is strictly opt-in (maintenance window + mandatory 51-check intelligence gate)
+tier3_opt_in = false
+schedule_time = "02:30"
+idle_min_seconds = 300
+
+[cluster]
+router_url = "http://127.0.0.1:8090"
+backend_url = "http://127.0.0.1:8091"
+model_alias = "qwen4-35b-a3b"
+loop_alias = "qwen4-35b-a3b-loop"
+num_backends = 1
+
+[paths]
+state_dir = "~/.qwen4/state"
+traces_dir = "~/.qwen4/state/traces"
+memory_dir = "~/.qwen4/state/memory"
+reports_dir = "~/.qwen4/state/reports"
+adapters_dir = "~/.qwen4/state/adapters"
+# Leave blank to auto-resolve relative to this repository
+bench_script = ""
+python_bin = ""
+
+[tier1]
+prewarm_kv_cache = true
+max_prewarm_prefixes = 6
+
+[tier2]
+run_canary = true
+min_canary_tok_s = 250.0
+min_enforced_power_w = 150.0
+
+[tier3]
+min_51check_score = 50
