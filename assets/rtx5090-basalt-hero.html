@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200, initial-scale=1.0">
+<title>NVIDIA RTX 5090 Laptop 24 GB — Qwen4-35B-A3B Basalt NVFP4 + DFlash2 Hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1200px;
+    height: 675px;
+    overflow: hidden;
+    background: #060912;
+    color: #eef4ff;
+    font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1200px;
+    height: 675px;
+    padding: 15px 18px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background:
+      radial-gradient(ellipse 520px 310px at 14% 7%, rgba(16, 185, 129, 0.16), transparent 68%),
+      radial-gradient(ellipse 460px 280px at 48% 5%, rgba(6, 182, 212, 0.12), transparent 65%),
+      radial-gradient(ellipse 500px 320px at 88% 12%, rgba(99, 102, 241, 0.15), transparent 68%),
+      radial-gradient(ellipse 480px 300px at 84% 88%, rgba(139, 92, 246, 0.15), transparent 68%),
+      radial-gradient(ellipse 420px 260px at 16% 90%, rgba(16, 185, 129, 0.09), transparent 68%),
+      linear-gradient(180deg, #070b15 0%, #050811 100%);
+  }
+
+  .canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.032) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+  .canvas > * { position: relative; z-index: 1; }
+
+  /* ── HEADER ─────────────────────────────────────────── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .h1 {
+    font-size: 21.5px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    background: linear-gradient(90deg, #ffffff 0%, #e6f4ff 52%, #6ee7b7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #031512;
+    background: linear-gradient(90deg, #34d399 0%, #22d3ee 100%);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.42), 0 0 8px rgba(52, 211, 153, 0.35);
+    white-space: nowrap;
+  }
+  .subtitle {
+    font-size: 9.8px;
+    color: #94a3b8;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+  }
+  .subtitle b { color: #cbd5e1; font-weight: 600; }
+  .subtitle .cost { color: #e2e8f0; font-weight: 700; }
+
+  .hw-pills {
+    display: flex;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .hw-pill {
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: rgba(12, 19, 34, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.20);
+    text-align: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .hw-pill .top {
+    font-size: 10.2px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .hw-pill .bot {
+    font-size: 7.4px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7c8da6;
+    margin-top: 1.5px;
+  }
+  .hw-pill.c-cyan .top { color: #67e8f9; }
+  .hw-pill.c-em .top { color: #4ade80; }
+  .hw-pill.c-amber .top { color: #fcd34d; }
+
+  /* ── TOP 4 KPI STRIP ────────────────────────────────── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+  }
+  .kpi {
+    position: relative;
+    padding: 9px 12px 8px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(10, 15, 29, 0.88) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.17);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: var(--top-grad);
+  }
+  .kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .kpi-label {
+    font-size: 8.1px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #93a6c2;
+  }
+  .kpi-badge {
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    font-size: 7.3px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .kb-gold   { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.45); color: #fcd34d; }
+  .kb-green  { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.48); color: #6ee7b7; }
+  .kb-cyan   { background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(34, 211, 238, 0.48); color: #67e8f9; }
+  .kb-violet { background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(167, 139, 250, 0.50); color: #c4b5fd; }
+
+  .kpi-val-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    line-height: 1.05;
+  }
+  .kpi-num {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-unit {
+    font-size: 10px;
+    font-weight: 700;
+    color: #dbe7f8;
+    letter-spacing: -0.01em;
+  }
+  .kpi-sub {
+    margin-top: 4px;
+    font-size: 8.3px;
+    color: #8fa3bf;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-sub b { color: #dbe7f8; font-weight: 700; }
+
+  /* ── MAIN 3-COLUMN BENTO ────────────────────────────── */
+  .bento {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.04fr 1.08fr 1.04fr;
+    gap: 10px;
+    min-height: 0;
+  }
+  .panel {
+    background: linear-gradient(180deg, rgba(11, 17, 31, 0.84) 0%, rgba(8, 12, 23, 0.88) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 11px;
+    padding: 10px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 26px rgba(0, 0, 0, 0.32);
+    min-height: 0;
+  }
+  .panel-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.11);
+  }
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9.8px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #f1f5f9;
+  }
+  .dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: var(--dc);
+    box-shadow: 0 0 8px var(--dc);
+    flex-shrink: 0;
+  }
+  .panel-meta {
+    font-size: 8.2px;
+    font-weight: 600;
+    color: #8295b2;
+  }
+
+  /* ── COL 1: INTELLIGENCE SUITE BARS ─────────────────── */
+  .intel-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+    padding: 3px 0 4px;
+  }
+  .i-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .i-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    line-height: 1.1;
+  }
+  .i-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .i-name {
+    font-size: 9.6px;
+    font-weight: 700;
+    color: #f1f5f9;
+    white-space: nowrap;
+  }
+  .tag-mini {
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 6.8px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+  .tag-mini.tm-loop { background: rgba(139, 92, 246, 0.18); border-color: rgba(167, 139, 250, 0.48); color: #ddd6fe; }
+  .tag-mini.tm-em   { background: rgba(16, 185, 129, 0.15); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+  .tag-mini.tm-cyan { background: rgba(6, 182, 212, 0.14); border-color: rgba(34, 211, 238, 0.42); color: #67e8f9; }
+
+  .i-right {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .i-note {
+    font-size: 7.9px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+  .i-note.hl-gold { color: #fbbf24; }
+  .i-note.hl-em   { color: #6ee7b7; }
+  .i-note.hl-cyan { color: #67e8f9; }
+  .i-score {
+    font-size: 10px;
+    font-weight: 800;
+    color: #ffffff;
+    min-width: 39px;
+    text-align: right;
+  }
+  .i-score.s-em { color: #4ade80; }
+  .i-score.s-cyan { color: #67e8f9; }
+  .i-score.s-vio { color: #c4b5fd; }
+
+  .track {
+    position: relative;
+    height: 7.5px;
+    border-radius: 999px;
+    background: rgba(30, 41, 59, 0.88);
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--fg);
+    box-shadow: 0 0 10px var(--glow);
+    position: relative;
+  }
+  .tick-d1 {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    width: 1.5px;
+    background: #fef08a;
+    box-shadow: 0 0 5px rgba(254, 240, 138, 0.85);
+  }
+
+  /* Bottom 4-way engine box in Col 1 */
+  .engine-foot {
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+  }
+  .ef-hdr {
+    display: grid;
+    grid-template-columns: 1.55fr 0.45fr 0.65fr 0.65fr;
+    font-size: 7.2px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7c8da6;
+    padding-bottom: 1.5px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+  }
+  .ef-hdr span:not(:first-child) { text-align: right; }
+  .ef-row {
+    display: grid;
+    grid-template-columns: 1.55fr 0.45fr 0.65fr 0.65fr;
+    align-items: center;
+    font-size: 8.1px;
+    color: #cbd5e1;
+  }
+  .ef-row.win { color: #ecfdf5; font-weight: 700; }
+  .ef-row .e-name { white-space: nowrap; }
+  .ef-row .e-v { text-align: right; }
+  .ef-row.win .e-v { color: #4ade80; }
+
+  /* ── COL 2: DECODE + PREFILL + CONFIG TIERS ─────────── */
+  .sub-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 7.8px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8b9eb9;
+  }
+  .sub-hdr .sub-r {
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    color: #7b8fa9;
+    font-size: 7.6px;
+  }
+
+  .decode-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6.5px;
+  }
+  .d-row {
+    display: grid;
+    grid-template-columns: 94px 1fr 42px 42px 44px;
+    align-items: center;
+    gap: 6px;
+  }
+  .d-lbl {
+    font-size: 8.8px;
+    font-weight: 700;
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+  .d-lbl span {
+    font-size: 7.4px;
+    font-weight: 500;
+    color: #6f829e;
+    margin-left: 3px;
+  }
+  .d-track {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(30, 41, 59, 0.82);
+    position: relative;
+    overflow: hidden;
+  }
+  .d-bar-ext {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(139, 92, 246, 0.65), rgba(192, 132, 252, 0.9));
+  }
+  .d-bar-main {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #06b6d4 0%, #38bdf8 55%, #34d399 100%);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+  }
+  .d-num {
+    font-size: 9.4px;
+    font-weight: 800;
+    color: #ffffff;
+    text-align: right;
+  }
+  .d-alt {
+    font-size: 7.8px;
+    font-weight: 600;
+    color: #8fa3bf;
+    text-align: right;
+  }
+  .d-ttft {
+    font-size: 7.8px;
+    font-weight: 700;
+    color: #34d399;
+    text-align: right;
+  }
+
+  /* Prefill Card */
+  .prefill-box {
+    background: rgba(9, 15, 29, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 9px;
+    padding: 8px 9px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .pf-svg-wrap {
+    width: 100%;
+    height: 122px;
+    display: block;
+  }
+  .pf-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .pf-mini {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 7px;
+    padding: 5px 6px;
+    text-align: center;
+  }
+  .pf-mini .l {
+    font-size: 6.7px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #7c8da6;
+  }
+  .pf-mini .v {
+    font-size: 9.6px;
+    font-weight: 800;
+    margin-top: 2px;
+    color: #f8fafc;
+  }
+  .pf-mini .v.vc { color: #38bdf8; }
+  .pf-mini .v.vg { color: #34d399; }
+
+  /* Bottom 4 Tier Tiles in Col 2 */
+  .tier-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .t-tile {
+    background: rgba(14, 21, 38, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 8px;
+    padding: 6px 5px;
+    text-align: center;
+  }
+  .t-tile.hl {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(11, 22, 36, 0.90) 100%);
+    border-color: rgba(52, 211, 153, 0.55);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.14);
+  }
+  .t-tile .tl {
+    font-size: 6.8px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #8295b2;
+  }
+  .t-tile.hl .tl { color: #6ee7b7; }
+  .t-tile .tv {
+    font-size: 11.4px;
+    font-weight: 900;
+    color: #f8fafc;
+    margin-top: 2px;
+    line-height: 1.1;
+  }
+  .t-tile .ts {
+    font-size: 6.7px;
+    font-weight: 700;
+    color: #67e8f9;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .t-tile.hl .ts { color: #6ee7b7; }
+
+  /* ── COL 3: LOOPING & NIGHTTIME DREAMING ────────────── */
+  .loop-box {
+    background: linear-gradient(180deg, rgba(30, 22, 58, 0.42) 0%, rgba(13, 18, 34, 0.85) 100%);
+    border: 1px solid rgba(139, 92, 246, 0.34);
+    border-radius: 9px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .box-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .box-title {
+    font-size: 9.4px;
+    font-weight: 800;
+    color: #f1f5f9;
+  }
+  .loop-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .loop-sub {
+    background: rgba(10, 15, 29, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 7px;
+    padding: 6.5px 7.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5px;
+  }
+  .loop-sub.ls-d2 {
+    border-color: rgba(167, 139, 250, 0.38);
+    background: rgba(24, 18, 48, 0.55);
+  }
+  .ls-h {
+    font-size: 7.2px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .ls-h.h-cyan { color: #38bdf8; }
+  .ls-h.h-vio  { color: #c4b5fd; }
+  .ls-p {
+    font-size: 7.8px;
+    color: #b4c4da;
+    line-height: 1.32;
+  }
+  .ls-p b { color: #f8fafc; font-weight: 700; }
+  .ls-p .g { color: #4ade80; font-weight: 700; }
+
+  .dream-box {
+    background: linear-gradient(180deg, rgba(12, 26, 36, 0.65) 0%, rgba(10, 15, 28, 0.88) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.24);
+    border-radius: 9px;
+    padding: 9px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    justify-content: flex-start;
+  }
+  .dream-tier {
+    background: rgba(12, 19, 34, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.17);
+    border-radius: 7.5px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+    flex: 1;
+    justify-content: center;
+  }
+  .dream-tier.dt-active {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(12, 24, 34, 0.92) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.62);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.14);
+  }
+  .dt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .dt-name {
+    font-size: 8.9px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .dt-active .dt-name { color: #a7f3d0; }
+  .dt-pill {
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    font-size: 6.7px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .dp-cyan { background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(34, 211, 238, 0.42); color: #67e8f9; }
+  .dp-em   { background: linear-gradient(90deg, #10b981, #34d399); color: #031512; }
+  .dp-gold { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.45); color: #fcd34d; }
+  .dt-desc {
+    font-size: 8px;
+    color: #a6b9d4;
+    line-height: 1.38;
+  }
+  .dt-desc b { color: #e2e8f0; font-weight: 700; }
+  .dt-desc .em { color: #6ee7b7; font-weight: 700; }
+
+  .stat4-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .s4-tile {
+    background: rgba(14, 21, 38, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 8px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .s4-tile .v {
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .s4-tile .l {
+    font-size: 6.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #7c8da6;
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ─────────────────────────────────────────── */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 2px;
+    font-size: 8.3px;
+    color: #7a8da8;
+    font-weight: 500;
+  }
+  .footer b { color: #cbd5e1; font-weight: 700; }
+  .footer .sep { margin: 0 7px; color: #334155; }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div class="title-row">
+        <div class="h1">NVIDIA RTX 5090 LAPTOP 24 GB</div>
+        <div class="hero-pill">BASALT NVFP4 · 100% LOSSLESS</div>
+      </div>
+      <div class="subtitle">
+        <b>Qwen4-35B-A3B</b> (35B MoE + 20B PLE) &nbsp;·&nbsp; Basalt CUDA 13.2 SM120 (<b>9c51e137b</b>) &nbsp;·&nbsp; RadixArk NVFP4 + DFlash2 &nbsp;·&nbsp; <span class="cost">$0.00 API Cost</span>
+      </div>
+    </div>
+    <div class="hw-pills">
+      <div class="hw-pill c-cyan">
+        <div class="top mono">24 GB GDDR7 · 0% PCIe</div>
+        <div class="bot">10,240 / 10,240 EXPERTS IN VRAM</div>
+      </div>
+      <div class="hw-pill c-em">
+        <div class="top mono">175 W · 14.3 GHz</div>
+        <div class="bot">NVPCF UNLOCKED · 74–81 °C PEAK</div>
+      </div>
+      <div class="hw-pill c-amber">
+        <div class="top mono">KLD = 0.0196</div>
+        <div class="bot">95.69% TOP-1 VS BF16 · LOSSY: []</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 HERO KPI CARDS -->
+  <div class="kpi-row">
+    <div class="kpi" style="--top-grad: linear-gradient(90deg, #10b981, #34d399);">
+      <div class="kpi-head">
+        <div class="kpi-label">51-Check Suite (D=2 Loop)</div>
+        <div class="kpi-badge kb-gold">100.0% Programmatic</div>
+      </div>
+      <div class="kpi-val-line">
+        <div class="kpi-num mono" style="color: #4ade80;">51 / 51</div>
+        <div class="kpi-unit">100.0% Exact</div>
+      </div>
+      <div class="kpi-sub"><b>50/51</b> d=1 · <b>8/8</b> Code · <b>10/10</b> Math · <b>12/12</b> MCQ · <b>6/6</b> Tools</div>
+    </div>
+
+    <div class="kpi" style="--top-grad: linear-gradient(90deg, #06b6d4, #38bdf8);">
+      <div class="kpi-head">
+        <div class="kpi-label">Basalt-Bench Decode (175 W)</div>
+        <div class="kpi-badge kb-green">+36% vs #1301 Row</div>
+      </div>
+      <div class="kpi-val-line">
+        <div class="kpi-num mono" style="color: #38bdf8;">450.8</div>
+        <div class="kpi-unit mono">1M KV · 435.8 @ 512K</div>
+      </div>
+      <div class="kpi-sub"><b>594.3</b> Struct · <b>426.6</b> Code · <b>451.3</b> JSON · <b>364.9</b> Think (T=1)</div>
+    </div>
+
+    <div class="kpi" style="--top-grad: linear-gradient(90deg, #3b82f6, #67e8f9);">
+      <div class="kpi-head">
+        <div class="kpi-label">Cold Prefill &amp; 196K–1M Ctx</div>
+        <div class="kpi-badge kb-cyan">9× vs YASAKANI</div>
+      </div>
+      <div class="kpi-val-line">
+        <div class="kpi-num mono" style="color: #ffffff;">8,585</div>
+        <div class="kpi-unit mono">tok/s · 25.2s @ 196K</div>
+      </div>
+      <div class="kpi-sub"><b>7,834</b> pp &amp; <b>256.3</b> dec @ 196K (3/3 MN) · <b>21.5 GiB</b> Idle VRAM</div>
+    </div>
+
+    <div class="kpi" style="--top-grad: linear-gradient(90deg, #8b5cf6, #c084fc);">
+      <div class="kpi-head">
+        <div class="kpi-label">Looping &amp; Dreaming Canary</div>
+        <div class="kpi-badge kb-violet">0.0s Downtime</div>
+      </div>
+      <div class="kpi-val-line">
+        <div class="kpi-num mono" style="color: #e9d5ff;">622.2</div>
+        <div class="kpi-unit mono">tok/s · 175W Guard</div>
+      </div>
+      <div class="kpi-sub"><b>511</b> tok/s KV-Hot Pass-2 · <b>6/6</b> KV Warm · <b>95→175W</b> (+25%)</div>
+    </div>
+  </div>
+
+  <!-- 3-COLUMN BENTO GRID -->
+  <div class="bento">
+
+    <!-- COLUMN 1: INTELLIGENCE & 4-WAY BASELINE -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title"><span class="dot" style="--dc: #34d399;"></span>Intelligence Suite (Zero LLM Judge)</div>
+        <div class="panel-meta">RTX 5090 Standalone</div>
+      </div>
+
+      <div class="intel-list">
+        <div class="i-row">
+          <div class="i-top">
+            <div class="i-left">
+              <span class="i-name">Code Execution</span>
+              <span class="tag-mini tm-loop">D=2 Loop</span>
+            </div>
+            <div class="i-right">
+              <span class="i-note hl-gold">8/8 (+1 via d=2 · 7/8 d=1)</span>
+              <span class="i-score s-em mono">100.0%</span>
+            </div>
+          </div>
+          <div class="track">
+            <div class="fill" style="width:100%; --fg: linear-gradient(90deg, #10b981 0%, #34d399 86%, #a3e635 100%); --glow: rgba(52, 211, 153, 0.48);"></div>
+            <div class="tick-d1" style="left: 87.5%;"></div>
+          </div>
+        </div>
+
+        <div class="i-row">
+          <div class="i-top">
+            <div class="i-left">
+              <span class="i-name">Multi-Step Math</span>
+              <span class="tag-mini tm-em">D=1 &amp; D=2</span>
+            </div>
+            <div class="i-right">
+              <span class="i-note hl-em">10 / 10 Exact Numeric</span>
+              <span class="i-score s-em mono">100.0%</span>
+            </div>
+          </div>
+          <div class="track">
+            <div class="fill" style="width:100%; --fg: linear-gradient(90deg, #059669, #34d399); --glow: rgba(52, 211, 153, 0.42);"></div>
+          </div>
+        </div>
+
+        <div class="i-row">
+          <div class="i-top">
+            <div class="i-left">
+              <span class="i-name">Hard STEM &amp; CS MCQ</span>
+              <span class="tag-mini tm-em">D=1 &amp; D=2</span>
+            </div>
+            <div class="i-right">
+              <span class="i-note">12 / 12 CUDA / Raft / SVD</span>
+              <span class="i-score s-cyan mono">100.0%</span>
+            </div>
+          </div>
+          <div class="track">
+            <div class="fill" style="width:100%; --fg: linear-gradient(90deg, #0891b2, #38bdf8); --glow: rgba(56, 189, 248, 0.42);"></div>
+          </div>
+        </div>
+
+        <div class="i-row">
+          <div class="i-top">
+            <div class="i-left">
+              <span class="i-name">Strict Instruction Follow</span>
+              <span class="tag-mini tm-em">D=1 &amp; D=2</span>
+            </div>
+            <div class="i-right">
+              <span class="i-note">8 / 8 JSON · CSV · Acrostic</span>
+              <span class="i-score s-cyan mono">100.0%</span>
+            </div>
+          </div>
+          <div class="track">
+            <div class="fill" style="width:100%; --fg: linear-gradient(90deg, #0ea5e9, #67e8f9); --glow: rgba(103, 232, 249, 0.40);"></div>
+          </div>
+        </div>
+
+        <div class="i-row">
+          <div class="i-top">
+            <div class="i-left">
+              <span class="i-name">OpenAI Tools &amp; Abstain</span>
+              <span class="tag-mini tm-cyan">Pass-1 Fast</span>
+            </div>
+            <div class="i-right">
+              <span class="i-note hl-cyan">6 / 6 Exact Args · 0 False</span>
+              <span class="i-score s-cyan mono">100.0%</span>
+            </div>
+          </div>
+          <div class="track">
+            <div class="fill" style="width:100%; --fg: linear-gradient(90deg, #0284c7, #22d3ee); --glow: rgba(34, 211, 238, 0.40);"></div>
+          </div>
+        </div>
+
+        <div class="i-row">
+          <div class="i-top">
+            <div class="i-left">
+              <span class="i-name">Dynamic GPU Vision</span>
+              <span class="tag-mini tm-cyan">0 MiB Idle</span>
+            </div>
+            <div class="i-right">
+              <span class="i-note">1 / 1 · 0.48–0.51s Encode</span>
+              <span class="i-score s-vio mono">100.0%</span>
+            </div>
+          </div>
+          <div class="track">
+            <div class="fill" style="width:100%; --fg: linear-gradient(90deg, #6366f1, #a78bfa); --glow: rgba(167, 139, 250, 0.42);"></div>
+          </div>
+        </div>
+
+        <div class="i-row">
+          <div class="i-top">
+            <div class="i-left">
+              <span class="i-name">Multi-Needle 27K–196K</span>
+              <span class="tag-mini tm-loop">Elastic KV</span>
+            </div>
+            <div class="i-right">
+              <span class="i-note hl-gold">9 / 9 Exact (15/50/85%)</span>
+              <span class="i-score s-vio mono">100.0%</span>
+            </div>
+          </div>
+          <div class="track">
+            <div class="fill" style="width:100%; --fg: linear-gradient(90deg, #7c3aed, #c084fc); --glow: rgba(192, 132, 252, 0.44);"></div>
+          </div>
+        </div>
+
+        <div class="i-row">
+          <div class="i-top">
+            <div class="i-left">
+              <span class="i-name">NVFP4 Top-1 vs BF16</span>
+              <span class="tag-mini tm-em">RadixArk</span>
+            </div>
+            <div class="i-right">
+              <span class="i-note">KLD 0.0196 · Lossless Draft</span>
+              <span class="i-score s-em mono">95.7%</span>
+            </div>
+          </div>
+          <div class="track">
+            <div class="fill" style="width:95.69%; --fg: linear-gradient(90deg, #06b6d4, #34d399); --glow: rgba(52, 211, 153, 0.40);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Way Engine Head-to-Head Summary -->
+      <div class="engine-foot">
+        <div class="ef-hdr">
+          <span>4-Way RTX 5090 Engine Baseline</span>
+          <span>IQ</span>
+          <span>Code</span>
+          <span>PP80K</span>
+        </div>
+        <div class="ef-row win">
+          <span class="e-name">Basalt NVFP4 + DFlash2 (175W)</span>
+          <span class="e-v mono">51/51</span>
+          <span class="e-v mono">427 t/s</span>
+          <span class="e-v mono">8,496</span>
+        </div>
+        <div class="ef-row">
+          <span class="e-name">Strata UD-IQ4_XS (qwen4-opt, 95W)</span>
+          <span class="e-v mono">50/51</span>
+          <span class="e-v mono">245 t/s</span>
+          <span class="e-v mono">4,229</span>
+        </div>
+        <div class="ef-row">
+          <span class="e-name">YASAKANI v0.6.2 hq24 (95W)</span>
+          <span class="e-v mono">50/51</span>
+          <span class="e-v mono">350 t/s</span>
+          <span class="e-v mono">879</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMN 2: DECODE SPEEDS, PREFILL CURVE & TIERS -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title"><span class="dot" style="--dc: #38bdf8;"></span>Decode Speeds, Prefill &amp; Tiers</div>
+        <div class="panel-meta">100% Lossless · 175 W</div>
+      </div>
+
+      <div class="sub-hdr">
+        <span>Workload Decode (D=1 @ 175 W)</span>
+        <span class="sub-r mono">1-slot / 4s·1M · TTFT</span>
+      </div>
+
+      <div class="decode-list">
+        <div class="d-row">
+          <div class="d-lbl">Struct <span>basalt</span></div>
+          <div class="d-track">
+            <div class="d-bar-ext" style="width: 99.1%;"></div>
+            <div class="d-bar-main" style="width: 98.6%;"></div>
+          </div>
+          <div class="d-num mono">591.5</div>
+          <div class="d-alt mono">594.3</div>
+          <div class="d-ttft mono">95% acc</div>
+        </div>
+
+        <div class="d-row">
+          <div class="d-lbl">JSON <span>T=0</span></div>
+          <div class="d-track">
+            <div class="d-bar-ext" style="width: 75.2%;"></div>
+            <div class="d-bar-main" style="width: 72.8%;"></div>
+          </div>
+          <div class="d-num mono">436.9</div>
+          <div class="d-alt mono">451.3</div>
+          <div class="d-ttft mono">158ms</div>
+        </div>
+
+        <div class="d-row">
+          <div class="d-lbl">Code <span>Python</span></div>
+          <div class="d-track">
+            <div class="d-bar-ext" style="width: 71.1%;"></div>
+            <div class="d-bar-main" style="width: 67.2%;"></div>
+          </div>
+          <div class="d-num mono">403.1</div>
+          <div class="d-alt mono">426.6</div>
+          <div class="d-ttft mono">170ms</div>
+        </div>
+
+        <div class="d-row">
+          <div class="d-lbl">Think <span>T=1.0</span></div>
+          <div class="d-track">
+            <div class="d-bar-main" style="width: 60.8%;"></div>
+          </div>
+          <div class="d-num mono">364.9</div>
+          <div class="d-alt mono">356.6</div>
+          <div class="d-ttft mono">168ms</div>
+        </div>
+
+        <div class="d-row">
+          <div class="d-lbl">Prose <span>+ conv</span></div>
+          <div class="d-track">
+            <div class="d-bar-main" style="width: 41.2%;"></div>
+          </div>
+          <div class="d-num mono">247.3</div>
+          <div class="d-alt mono">246.1</div>
+          <div class="d-ttft mono">146ms</div>
+        </div>
+      </div>
+
+      <!-- COLD PREFILL CURVE -->
+      <div class="prefill-box">
+        <div class="sub-hdr">
+          <span>Cold Prefill Curve (16K → 196K)</span>
+          <span class="sub-r mono" style="color: #cbd5e1;">Peak 8,585 tok/s @ 65K</span>
+        </div>
+
+        <svg class="pf-svg-wrap" viewBox="0 0 364 118" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="pfLine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="50%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+            <linearGradient id="pfArea" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.30"/>
+              <stop offset="65%" stop-color="#34d399" stop-opacity="0.08"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.0"/>
+            </linearGradient>
+            <filter id="pfGlow" x="-20%" y="-40%" width="140%" height="180%">
+              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Subtle gridlines -->
+          <line x1="16" y1="26" x2="348" y2="26" stroke="rgba(148,163,184,0.09)" stroke-dasharray="3 3" stroke-width="1"/>
+          <line x1="16" y1="54" x2="348" y2="54" stroke="rgba(148,163,184,0.09)" stroke-dasharray="3 3" stroke-width="1"/>
+          <line x1="16" y1="82" x2="348" y2="82" stroke="rgba(148,163,184,0.09)" stroke-dasharray="3 3" stroke-width="1"/>
+          <line x1="16" y1="96" x2="348" y2="96" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>
+
+          <!-- Verified 175W points mapped cleanly: y=96 -> 7.40K, y=24 -> 8.70K
+               16K:  7.84K -> (26, 71.6)
+               27K:  8.32K -> (104, 45.0)
+               65K:  8.58K -> (182, 30.6)  [PEAK]
+               80K:  8.41K -> (260, 40.0)
+               196K: 7.83K -> (338, 72.2) -->
+          <path d="M 26 71.6 C 56 59, 78 50, 104 45.0 C 132 39.5, 155 30.6, 182 30.6 C 209 30.6, 234 35.5, 260 40.0 C 288 45.0, 312 61.0, 338 72.2 L 338 96 L 26 96 Z"
+                fill="url(#pfArea)"/>
+          <path d="M 26 71.6 C 56 59, 78 50, 104 45.0 C 132 39.5, 155 30.6, 182 30.6 C 209 30.6, 234 35.5, 260 40.0 C 288 45.0, 312 61.0, 338 72.2"
+                fill="none" stroke="url(#pfLine)" stroke-width="2.6" filter="url(#pfGlow)" stroke-linecap="round"/>
+
+          <!-- Peak outer halo -->
+          <circle cx="182" cy="30.6" r="8.5" fill="rgba(52,211,153,0.22)"/>
+          <circle cx="26" cy="71.6" r="3.4" fill="#22d3ee" stroke="#081120" stroke-width="1.4"/>
+          <circle cx="104" cy="45.0" r="3.4" fill="#2dd4bf" stroke="#081120" stroke-width="1.4"/>
+          <circle cx="182" cy="30.6" r="4.2" fill="#ffffff" stroke="#34d399" stroke-width="2.1"/>
+          <circle cx="260" cy="40.0" r="3.4" fill="#60a5fa" stroke="#081120" stroke-width="1.4"/>
+          <circle cx="338" cy="72.2" r="3.8" fill="#c084fc" stroke="#081120" stroke-width="1.5"/>
+
+          <!-- Data labels -->
+          <text x="26" y="60" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, Consolas, monospace" font-size="8.6" font-weight="700">7.84K</text>
+          <text x="104" y="34" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, Consolas, monospace" font-size="8.6" font-weight="700">8.32K</text>
+          <text x="182" y="17" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono, Consolas, monospace" font-size="9.4" font-weight="800">8.58K</text>
+          <text x="260" y="29" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, Consolas, monospace" font-size="8.6" font-weight="700">8.41K</text>
+          <text x="338" y="61" text-anchor="middle" fill="#d8b4fe" font-family="JetBrains Mono, Consolas, monospace" font-size="8.6" font-weight="700">7.83K</text>
+
+          <!-- X-axis labels -->
+          <text x="26" y="111" text-anchor="middle" fill="#7c8da6" font-family="JetBrains Mono, Consolas, monospace" font-size="8.2" font-weight="600">16K</text>
+          <text x="104" y="111" text-anchor="middle" fill="#7c8da6" font-family="JetBrains Mono, Consolas, monospace" font-size="8.2" font-weight="600">27K</text>
+          <text x="182" y="111" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono, Consolas, monospace" font-size="8.2" font-weight="700">65K</text>
+          <text x="260" y="111" text-anchor="middle" fill="#7c8da6" font-family="JetBrains Mono, Consolas, monospace" font-size="8.2" font-weight="600">80K</text>
+          <text x="338" y="111" text-anchor="middle" fill="#c4b5fd" font-family="JetBrains Mono, Consolas, monospace" font-size="8.2" font-weight="700">196K</text>
+        </svg>
+
+        <div class="pf-mini-grid">
+          <div class="pf-mini">
+            <div class="l">196K Needle TTFT</div>
+            <div class="v vg mono">25.2 s (3/3)</div>
+          </div>
+          <div class="pf-mini">
+            <div class="l">Decode @ 196K</div>
+            <div class="v vc mono">256.3 tok/s</div>
+          </div>
+          <div class="pf-mini">
+            <div class="l">Cold Load · RAM</div>
+            <div class="v mono">15 s · 8 GiB</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 CONFIG TIER / PROGRESSION PILLS -->
+      <div class="tier-row">
+        <div class="t-tile">
+          <div class="tl">95W Baseline</div>
+          <div class="tv mono">193.3</div>
+          <div class="ts mono">MTP · 82.3s</div>
+        </div>
+        <div class="t-tile">
+          <div class="tl">175W 1-Slot</div>
+          <div class="tv mono">435.8</div>
+          <div class="ts mono">512K · 45.5s</div>
+        </div>
+        <div class="t-tile hl">
+          <div class="tl">175W 4-Slots</div>
+          <div class="tv mono">451.3</div>
+          <div class="ts mono">4x · 0.48s VIS</div>
+        </div>
+        <div class="t-tile">
+          <div class="tl">175W 1M Ctx</div>
+          <div class="tv mono">450.8</div>
+          <div class="ts mono">1M NVFP4 KV</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMN 3: LOOPING & NIGHTTIME DREAMING -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title"><span class="dot" style="--dc: #a78bfa;"></span>Looping &amp; Nighttime Dreaming</div>
+        <div class="panel-meta">RTX 5090 Stack</div>
+      </div>
+
+      <!-- Opt-In Recurrent Looping -->
+      <div class="loop-box">
+        <div class="box-hdr">
+          <div class="box-title">Opt-In Recurrent Verification Looping</div>
+          <div class="kpi-badge kb-violet">D=1 / D=2 Gateway (:8090)</div>
+        </div>
+        <div class="loop-split">
+          <div class="loop-sub">
+            <div class="ls-h h-cyan">Default D=1 (Zero-Hop)</div>
+            <div class="ls-p">
+              <b>qwen4-35b-a3b</b> passthrough<br>
+              <b>403–592 tok/s</b> · 50/51 (45.5s)<br>
+              OpenAI + Anthropic <span class="mono">/messages</span>
+            </div>
+          </div>
+          <div class="loop-sub ls-d2">
+            <div class="ls-h h-vio">Opt-In D=2 (Loop_Depth: 2)</div>
+            <div class="ls-p">
+              <b>50/51 → 51/51</b> (<span class="g">100.0%</span>)<br>
+              Code <span class="g">7/8 → 8/8</span> · 10 revisions<br>
+              <b>511 tok/s</b> KV-hot Pass-2 stream
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nighttime Dreaming -->
+      <div class="dream-box">
+        <div class="box-hdr">
+          <div class="box-title">Nighttime Dreaming (Wake-Sleep Self-Improvement)</div>
+          <div class="panel-meta mono">02:30 Task</div>
+        </div>
+
+        <div class="dream-tier">
+          <div class="dt-top">
+            <div class="dt-name">Tier 1 · Episodic Memory &amp; KV Pre-Warm</div>
+            <div class="dt-pill dp-cyan">0.0s Downtime</div>
+          </div>
+          <div class="dt-desc">
+            Consolidates daily router traces (<b>52</b> scanned → <span class="mono">episodes.jsonl</span>) &amp; pre-warms <b>6/6 hot prefixes</b> into Basalt's KV pool (<b>1.12s</b>, 0% weight risk).
+          </div>
+        </div>
+
+        <div class="dream-tier dt-active">
+          <div class="dt-top">
+            <div class="dt-name">Tier 2 · DFlash2 &amp; 175 W NVPCF Canary</div>
+            <div class="dt-pill dp-em">Default · 0% IQ Risk</div>
+          </div>
+          <div class="dt-desc">
+            Atomic router hint reload (<span class="mono">/v1/dream/reload</span>) + live <span class="em">622.2 tok/s</span> DFlash2 canary + <b>175 W NVPCF</b> power/thermal guard (<span class="mono">ACPI\NVDA0820</span>, <b>72 °C</b>, <b>0.76s</b>).
+          </div>
+        </div>
+
+        <div class="dream-tier">
+          <div class="dt-top">
+            <div class="dt-name">Tier 3 · Gated Pack / Adapter Promotion</div>
+            <div class="dt-pill dp-gold">Opt-In · Rollback</div>
+          </div>
+          <div class="dt-desc">
+            Maintenance-window promotion strictly gated on live <b>51-check suite</b> (<b>≥ 50/51</b>, 100% tools/vision/needles) + instant <span class="mono">qwen4 dream rollback</span>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom 4 Hardware Integrity Tiles -->
+      <div class="stat4-row">
+        <div class="s4-tile">
+          <div class="v mono" style="color: #4ade80;">9 / 9</div>
+          <div class="l">27K–196K MN</div>
+        </div>
+        <div class="s4-tile">
+          <div class="v mono" style="color: #38bdf8;">10,240</div>
+          <div class="l">VRAM Experts</div>
+        </div>
+        <div class="s4-tile">
+          <div class="v mono" style="color: #fcd34d;">175 W</div>
+          <div class="l">NVPCF Unlock</div>
+        </div>
+        <div class="s4-tile">
+          <div class="v mono" style="color: #c4b5fd;">0.48 s</div>
+          <div class="l">GPU Vision</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>
+      Daily CLI: <b class="mono">qwen4 start -bg</b><span class="sep">|</span>Recipe: <b>github.com/bonellisystems/Qwen4-35B-A3B-RTX5090-24GB</b>
+    </div>
+    <div class="mono">
+      Lenovo Legion Pro 7 · RTX 5090 Laptop 24 GB · Basalt SM120 @ 9c51e137b
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

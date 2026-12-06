@@ -1,6 +1,8 @@
 # Qwen4-35B-A3B on RTX 5090 Laptop (24 GB VRAM) — Basalt NVFP4 + DFlash2
 
-Reproducible native Windows 11 recipe, configs, launchers, and intelligence + throughput benchmarks for running **[Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)** with **all 10,240/10,240 MoE experts resident in 24 GB VRAM**, **512K `int8` or 1M `nvfp4` elastic KV context**, **lossless RadixArk DFlash2 block drafting**, **dynamic GPU vision**, and **OpenAI + Anthropic APIs** on a single **NVIDIA GeForce RTX 5090 Laptop GPU (24 GB, Blackwell `sm_120`, 175 W)**.
+![NVIDIA RTX 5090 Laptop 24 GB — Qwen4-35B-A3B Hero Infographic](assets/rtx5090-basalt-hero.png)
+
+Reproducible native Windows 11 recipe, configs, launchers, opt-in recurrent verification looping (`d=2`), Nighttime Dreaming (Tiers 1–3), and intelligence + throughput benchmarks for running **[Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)** with **all 10,240/10,240 MoE experts resident in 24 GB VRAM**, **512K `int8` or 1M `nvfp4` elastic KV context**, **lossless RadixArk DFlash2 block drafting**, **dynamic GPU vision**, and **OpenAI + Anthropic APIs** on a single **NVIDIA GeForce RTX 5090 Laptop GPU (24 GB, Blackwell `sm_120`, 175 W)**.
 
 > **Tested hardware:** Lenovo Legion Pro 7 16IAX10H (`83F5`), RTX 5090 Laptop GPU (`24,463 MiB` VRAM, `sm_120`, 82 SMs, `150 W` cTGP + `25 W` Dynamic Boost = `175 W`, `14,301 MHz` GDDR7, driver `616.92` + `nvpcf.sys`, CUDA `13.2.78`), 64 GB DDR5, NVMe SSD, Windows 11 native.
 
@@ -15,7 +17,8 @@ Reproducible native Windows 11 recipe, configs, launchers, and intelligence + th
 - **51-Check Suite (lossless DFlash2, 512K `int8`, 175 W):** **403–427 tok/s** code · **437–451 tok/s** JSON · **357–365 tok/s** sampled thinking (`temp=1.0`) · **239–247 tok/s** prose · **8,327 tok/s** 27K prefill · **8,496 tok/s** 80K prefill · **45.5 s** full suite wall time
 - **Long-context recall (196,008 tokens on 24 GB @ 175 W):** **3/3 exact needles** · **7,834 tok/s** prefill (`25.2 s` TTFT) · **256.3 tok/s** decode at 196K depth · `23,544 / 24,463 MiB` VRAM
 - **Dynamic GPU Vision:** **0.48–0.51 s** (borrows expert slots only during image encode; `0 MiB` standing VRAM)
-- **Intelligence Gate (51 programmatic checks, zero LLM judge):** **51/51 (100.0%)** baseline / **50/51 (98.04%)** on both 1-slot and 4-slot 512K `int8` (`10/10` math, `12/12` STEM/CS MCQ, `8/8` strict IF, `6/6` OpenAI tools & abstention, `1/1` vision, `6/6` multi-needle)
+- **Intelligence Gate (51 programmatic checks, zero LLM judge):** **51/51 (100.0%)** via opt-in **`d=2` Recurrent Verification Looping** (`qwen4-35b-a3b-loop`, `70.9 s` full suite, lifting code `7/8 -> 8/8`; **50/51 (98.04%)** at zero-overhead `d=1` on both 1-slot and 4-slot 512K `int8`: `10/10` math, `12/12` STEM/CS MCQ, `8/8` strict IF, `6/6` OpenAI tools & abstention, `1/1` vision, `6/6` multi-needle)
+- **Nighttime Dreaming (Tiers 1 + 2 + 3, 0.0 s downtime):** Live verified **6/6** hot-prefix KV pre-warming (`1.12 s`), **622.2 tok/s** DFlash2 structured JSON canary + **175 W NVPCF** thermal/power audit (`0.76 s`), atomic router hint hot-reload, and opt-in Tier 3 51-check-gated promotion with rollback
 - **VRAM & Host RAM footprint:** `21,510 MiB` VRAM idle (`10,240/10,240` experts 100% VRAM-resident, zero-doorbell CUDA graphs with 209 PDL launches), `22,488 MiB` peak at 80K; only `~8 GiB` pinned host RAM (`resident-budget-gib: 8`)
 
 ---
@@ -69,6 +72,7 @@ Every single change was isolated and re-benchmarked on the same 51-check intelli
 | **Exp 9** (`9c51e137b`, 1M `nvfp4` KV, 1 slot) | 95 W | 49/51 | 325.7 | 357.5 | 218.0 | 310.8 | 5,205 / 5,045 | 0.52 s | 57.2 s | [opt9_basalt_9c51e13_1m_nvfp4.json](results/opt9_basalt_9c51e13_1m_nvfp4.json) |
 | **Exp 10 (Peak 1-Slot)** (`9c51e137b` + **NVPCF 175 W**, 512K `int8`) | **175 W** | **50/51** | 403.1 | 436.9 | **247.3** | **364.9** | 8,318 / 8,407 | 0.51 s | **45.5 s** | [opt10_basalt_9c51e13_175w_512k_1slot.json](results/opt10_basalt_9c51e13_175w_512k_1slot.json) |
 | **Exp 11 (Peak 4-Slot)** (`9c51e137b` + **NVPCF 175 W**, 512K `int8`) | **175 W** | **50/51** | **426.6** | **451.3** | 239.1 | 356.6 | **8,327 / 8,496** | **0.48 s** | 47.2 s | [opt11_basalt_9c51e13_175w_512k_4slots.json](results/opt11_basalt_9c51e13_175w_512k_4slots.json) |
+| **Exp 12 (Opt-In `d=2` Loop)** (`9c51e137b` + **175 W** + `qwen4_router.py`) | **175 W** | **51/51 (100%)** | *596.7 P2* | *636.7 P2* | *594.9 P2* | *372.0 P2* | 7,662 / 8,012 | 0.50 s | 70.9 s | [opt12_basalt_9c51e13_175w_512k_loop_d2.json](results/opt12_basalt_9c51e13_175w_512k_loop_d2.json) |
 
 ### Official `basalt-bench` Comparison (RTX 5090 Laptop 24 GB)
 
@@ -131,17 +135,21 @@ Install the global `qwen4` command shim once into `%USERPROFILE%\.local\bin` (or
 ```
 Then launch and manage Qwen4 from any terminal:
 ```powershell
-qwen4                          # Foreground: 512K int8, 1 slot (fastest single-stream)
-qwen4 start -bg                # Background daemon, waits until model is loaded
+qwen4                          # Foreground: 512K int8, 1 slot + d=2 loop gateway (:8090)
+qwen4 start -bg                # Background daemon: Basalt (:8091) + Loop/Dream gateway (:8090)
 qwen4 start -Mode 4slots -bg   # Multi-agent: 512K int8, 4 concurrent slots
 qwen4 start -Mode 1m           # Full 1M context (1,048,576 tokens, nvfp4 KV)
 qwen4 start -bg -Open          # Start in background and open live web UI
 
-qwen4 status                   # Server health + VRAM, clocks, temp, 175W power check
+qwen4 status                   # Basalt, Loop gateway stats, VRAM, clocks, 175W power check
 qwen4 ui                       # Open http://127.0.0.1:8091/ in browser
 qwen4 logs                     # Tail background server log
-qwen4 bench                    # Run 51-check intelligence + speed suite (~45 s)
-qwen4 stop                     # Stop cleanly and verify VRAM freed
+qwen4 bench                    # Run 51-check intelligence + speed suite (d=1, ~45 s)
+qwen4 bench -Loop              # Run 51-check intelligence + speed suite via d=2 loop (~71 s)
+qwen4 dream status             # Inspect Nighttime Dreaming status (Tiers 1+2+3)
+qwen4 dream run --tier 2       # Run zero-downtime Tier 1+2 Dreaming + 175W NVPCF canary
+qwen4 dream install-schedule   # Register daily 02:30 Windows Task Scheduler job
+qwen4 stop                     # Stop Basalt + router cleanly and verify VRAM freed
 ```
 
 #### Direct Batch Launchers
@@ -151,9 +159,30 @@ qwen4 stop                     # Stop cleanly and verify VRAM freed
 .\launch\launch_basalt_1m.bat       # 1M nvfp4 KV, 1 slot
 .\launch\stop.bat                   # Stop all local servers
 ```
-- **OpenAI API:** `http://127.0.0.1:8091/v1` (model alias `qwen4-35b-a3b`)
-- **Anthropic API:** `http://127.0.0.1:8091/v1/messages`
+- **Basalt Direct OpenAI API:** `http://127.0.0.1:8091/v1` (model alias `qwen4-35b-a3b`)
+- **Looping & Dreaming Gateway:** `http://127.0.0.1:8090/v1` (`d=1`: `qwen4-35b-a3b`, opt-in `d=2`: `qwen4-35b-a3b-loop`)
+- **Anthropic API (Claude Code):** `http://127.0.0.1:8091/v1/messages` (or `http://127.0.0.1:8090/v1/messages`)
 - **Live Stats UI:** `http://127.0.0.1:8091/`
+
+---
+
+## Opt-In Recurrent Verification Looping (`d=2`) & Nighttime Dreaming (Tiers 1–3)
+
+### Opt-In Recurrent Verification Looping (`router/qwen4_router.py`)
+`qwen4 start` launches a lightweight pure-Python gateway on `http://127.0.0.1:8090` in front of Basalt (`:8091`):
+- **`qwen4-35b-a3b` (`d=1`, default):** Zero-overhead unbuffered streaming & non-streaming passthrough (OpenAI + Anthropic `/v1/messages`) with trace recording for Nighttime Dreaming.
+- **`qwen4-35b-a3b-loop` (`d=2`, opt-in, or `"loop_depth": 2` / header `X-Qwen4-Loop-Depth: 2`):**
+  1. Runs Pass 1 at full DFlash2 speed (~403–451 tok/s), automatically short-circuiting tool calls, multimodal vision, and `>24K`-char needle prompts (where Pass 1 already scores `100%`).
+  2. Runs a **KV-cache-hot Pass 2** self-verification & refinement pass on the exact same Basalt checkpoint pool (zero prompt re-prefill, streaming live at **`510.9 tok/s`** on a 512-token Dijkstra benchmark vs `327.7 tok/s` `d=1`, `2.86 s` vs `1.69 s` wall) — lifting the 51-check programmatic suite from **`50/51` → `51/51 (100.0%)`** (`8/8` code, `10` revisions across `53` requests, `70.9 s` total wall; raw logs in [opt12_basalt_9c51e13_175w_512k_loop_d2.json](results/opt12_basalt_9c51e13_175w_512k_loop_d2.json) and [opt12_loop_dream_verify.json](results/opt12_loop_dream_verify.json)).
+
+### Nighttime Dreaming (`dreaming/qwen4_dream.py`)
+| Tier | Mode | Downtime | Verified RTX 5090 Behavior |
+|---:|---|---:|---|
+| **Tier 1** | Episodic Memory + KV Pre-Warm | **0.0 s** | Consolidates daily traces (`52` scanned → `episodes.jsonl` + `hot_prefixes.json`) and pre-warms **`6/6`** hot prefixes into Basalt's KV checkpoint pool (`1.12 s`). |
+| **Tier 2** | **Default** (Calibration + Canary) | **0.0 s** | Atomically updates router hints (`POST /v1/dream/reload`), runs a live structured JSON DFlash2 speed canary (**`622.2 tok/s`**), and audits RTX 5090 **175 W `NVPCF`** (`enforced.power.limit >= 150 W`, `72 °C`, `0.76 s`). |
+| **Tier 3** | **Opt-In** (`--accept-downtime-window`) | Gated | Strictly requires explicit opt-in and passes the live **51-check intelligence gate** (`>= 50/51`, `100%` tools/vision/multi-needle) before atomic candidate promotion, with instant `qwen4 dream rollback`. |
+
+Run `python -m unittest discover -s tests -v` to verify all 6 router, looping, and dreaming invariant tests.
 
 ---
 
@@ -197,6 +226,20 @@ $env:PATH = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.2\bin\x64;$e
 │   ├── launch_basalt_4slots.bat      # Start 4-slot 512K server (port 8091)
 │   ├── launch_basalt_1m.bat          # Start 1M nvfp4 server (port 8091)
 │   └── stop.bat                      # Stop local servers cleanly
+├── assets/
+│   ├── rtx5090-basalt-hero.png       # 2400x1350 RTX 5090 hero infographic
+│   ├── rtx5090-basalt-hero.html      # Reproducible HTML/SVG source for hero visual
+│   └── render_hero.py                # Playwright 2x retina PNG renderer
+├── router/
+│   └── qwen4_router.py               # Prefix-aware gateway (:8090) + opt-in d=2 looping + Dreaming reload
+├── dreaming/
+│   ├── qwen4_dream.py                # Unified Nighttime Dreaming CLI (status/run/rollback/install-schedule)
+│   ├── tier1_memory.py               # Tier 1: Episodic memory consolidation + KV prefix pre-warming (0.0s)
+│   ├── tier2_drafter.py              # Tier 2: Hint reload + live DFlash2 canary + 175W NVPCF audit (0.0s)
+│   ├── tier3_lora.py                 # Tier 3: Opt-in 51-check-gated promotion + rollback
+│   └── dreaming.toml.example         # Default Nighttime Dreaming config template
+├── tests/
+│   └── test_router_and_dreaming.py   # Unit & invariant tests for router, d=2 looping, and dreaming tiers
 ├── bench/
 │   ├── bench_baseline.py             # 51-check intelligence + multi-needle + throughput runner
 │   ├── tasks_intel.py                # Deterministic code/math/MCQ/IF/tools/vision checks
