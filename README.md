@@ -123,18 +123,33 @@ hf download RadixArk/Qwen4-35B-A3B-Dflash2 --local-dir models\dflash2
 *(Alternatively, download [jesdga/Qwen4-35B-A3B-Basalt](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt), which ships DFlash2 pre-attached from Qwen's BF16 checkpoint, or convert [RadixArk/Qwen4-35B-A3B-NVFP4](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4) directly via `repos/basalt/tools/convert/convert.py`.)*
 
 ### 4. Launch the Server
+
+#### Recommended: Global `qwen4` CLI
+Install the global `qwen4` command shim once into `%USERPROFILE%\.local\bin` (or run `.\launch\qwen4.cmd` directly):
 ```powershell
-# Single-stream max speed (512K int8, DFlash2, dynamic GPU vision)
-.\launch\launch_basalt.bat
+.\launch\install-cli.ps1
+```
+Then launch and manage Qwen4 from any terminal:
+```powershell
+qwen4                          # Foreground: 512K int8, 1 slot (fastest single-stream)
+qwen4 start -bg                # Background daemon, waits until model is loaded
+qwen4 start -Mode 4slots -bg   # Multi-agent: 512K int8, 4 concurrent slots
+qwen4 start -Mode 1m           # Full 1M context (1,048,576 tokens, nvfp4 KV)
+qwen4 start -bg -Open          # Start in background and open live web UI
 
-# Multi-agent 4 concurrent slots (512K int8 elastic KV pool)
-.\launch\launch_basalt_4slots.bat
+qwen4 status                   # Server health + VRAM, clocks, temp, 175W power check
+qwen4 ui                       # Open http://127.0.0.1:8091/ in browser
+qwen4 logs                     # Tail background server log
+qwen4 bench                    # Run 51-check intelligence + speed suite (~45 s)
+qwen4 stop                     # Stop cleanly and verify VRAM freed
+```
 
-# Full 1M context (1,048,576 tokens, nvfp4 KV)
-.\launch\launch_basalt_1m.bat
-
-# Stop all local servers
-.\launch\stop.bat
+#### Direct Batch Launchers
+```powershell
+.\launch\launch_basalt.bat          # 512K int8, 1 slot
+.\launch\launch_basalt_4slots.bat   # 512K int8, 4 concurrent slots
+.\launch\launch_basalt_1m.bat       # 1M nvfp4 KV, 1 slot
+.\launch\stop.bat                   # Stop all local servers
 ```
 - **OpenAI API:** `http://127.0.0.1:8091/v1` (model alias `qwen4-35b-a3b`)
 - **Anthropic API:** `http://127.0.0.1:8091/v1/messages`
@@ -175,6 +190,9 @@ $env:PATH = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.2\bin\x64;$e
 │   ├── basalt_config_4slots.json     # Multi-agent: 512K int8, 4 concurrent slots
 │   └── basalt_config_1m.json         # Ultra-long: 1M nvfp4 KV, 1 slot
 ├── launch/
+│   ├── qwen4.ps1                     # Daily-driver CLI (start/stop/status/ui/logs/bench + 175W check)
+│   ├── qwen4.cmd                     # Windows CMD/PowerShell wrapper for qwen4.ps1
+│   ├── install-cli.ps1               # Installs global `qwen4` shim into %USERPROFILE%\.local\bin
 │   ├── launch_basalt.bat             # Start single-stream 512K server (port 8091)
 │   ├── launch_basalt_4slots.bat      # Start 4-slot 512K server (port 8091)
 │   ├── launch_basalt_1m.bat          # Start 1M nvfp4 server (port 8091)
