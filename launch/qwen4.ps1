@@ -34,6 +34,12 @@ param(
 
     [switch]$Loop,
 
+    [switch]$Lan,
+
+    [string]$BindHost = "",
+
+    [string]$ApiKey = "",
+
     [int]$Port = 8091,
 
     [int]$RouterPort = 8090,
@@ -64,8 +70,19 @@ $ConfigMap = @{
     "1m"     = Join-Path $Root "configs\basalt_config_1m.json"
 }
 
+$EffectiveHost = if ($BindHost) { $BindHost } elseif ($Lan) { "0.0.0.0" } else { "127.0.0.1" }
 $BaseUrl = "http://127.0.0.1:$Port"
 $RouterUrl = "http://127.0.0.1:$RouterPort"
+
+function Get-LanIPv4Addresses {
+    try {
+        return @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+            Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and $_.InterfaceAlias -notlike 'vEthernet*' } |
+            Select-Object -ExpandProperty IPAddress)
+    } catch {
+        return @()
+    }
+}
 
 function Get-GpuSnapshot {
     try {
@@ -110,7 +127,7 @@ function Start-LoopRouter {
     if ($existingRouter) { return $null }
     $rErrLog = Join-Path $Root "launch\qwen4_router.err.log"
     Remove-Item $RouterLogFile, $rErrLog -ErrorAction SilentlyContinue
-    $rArgs = @($RouterScript, "--host", "127.0.0.1", "--port", "$RouterPort", "--backends", $BaseUrl)
+    $rArgs = @($RouterScript, "--host", $EffectiveHost, "--port", "$RouterPort", "--backends", $BaseUrl)
     $rProc = Start-Process -FilePath $VenvPython -ArgumentList $rArgs -WorkingDirectory $Root -RedirectStandardOutput $RouterLogFile -RedirectStandardError $rErrLog -WindowStyle Hidden -PassThru
     for ($i = 0; $i -lt 15; $i++) {
         if ($rProc.HasExited) { break }
@@ -127,6 +144,12 @@ function Show-Endpoints {
         Write-Host "  Loop/Dream API  : $RouterUrl/v1  (d=1: qwen4-35b-a3b | d=2: qwen4-35b-a3b-loop)" -ForegroundColor Cyan
     }
     Write-Host "  Anthropic API   : $BaseUrl/v1/messages  (or $RouterUrl/v1/messages)" -ForegroundColor Cyan
+    if ($EffectiveHost -eq "0.0.0.0" -or $Lan) {
+        $ips = Get-LanIPv4Addresses
+        foreach ($ip in $ips) {
+            Write-Host "  LAN Endpoint    : http://${ip}:$Port/v1  |  Loop/Dream: http://${ip}:$RouterPort/v1" -ForegroundColor Green
+        }
+    }
     Write-Host ""
 }
 
@@ -135,11 +158,12 @@ function Show-Help {
 qwen4 — Basalt NVFP4 + DFlash2 + d=2 Looping + Nighttime Dreaming (RTX 5090 Laptop 24 GB)
 
 Commands:
-  qwen4 [start] [-Mode 1slot|4slots|1m] [-bg] [-Open] [-NoRouter] [-Port 8091] [-RouterPort 8090]
+  qwen4 [start] [-Mode 1slot|4slots|1m] [-bg] [-Lan] [-ApiKey KEY] [-Open] [-NoRouter] [-Port 8091] [-RouterPort 8090]
       1slot   512K int8 elastic KV, 1 slot  (default — fastest single-stream: ~436 tok/s)
       4slots  512K int8 elastic KV, 4 slots (multi-agent / parallel IDE + chat)
       1m      1M nvfp4 KV, 1 slot           (full 1,048,576 token context)
       -bg     Run Basalt (:8091) + Loop/Dream gateway (:8090) detached in background
+      -Lan    Bind 0.0.0.0 (--allowed-host "*") so other LAN/Private endpoints can connect
       -Open   Open live stats UI in your browser once ready
 
   qwen4 status                  Show Basalt, Loop gateway stats, VRAM, clocks, and 175W power
@@ -275,10 +299,16 @@ switch ($Command) {
         }
 
         $cfg = $ConfigMap[$Mode]
-        $argList = @("serve", "--config", $cfg, "--port", "$Port")
+        $argList = @("serve", "--config", $cfg, "--host", $EffectiveHost, "--port", "$Port")
+        if ($EffectiveHost -ne "127.0.0.1") {
+            $argList += @("--allowed-host", "*")
+        }
+        if ($ApiKey) {
+            $argList += @("--api-key", $ApiKey)
+        }
         if ($ExtraArgs) { $argList += $ExtraArgs }
 
-        Write-Host ("Launching Basalt NVFP4 + DFlash2 [mode={0}, config={1}]..." -f $Mode, (Split-Path $cfg -Leaf)) -ForegroundColor Cyan
+        Write-Host ("Launching Basalt NVFP4 + DFlash2 [mode={0}, bind={1}:{2}, config={3}]..." -f $Mode, $EffectiveHost, $Port, (Split-Path $cfg -Leaf)) -ForegroundColor Cyan
 
         if ($Background) {
             $errLog = Join-Path $Root "launch\qwen4_server.err.log"
