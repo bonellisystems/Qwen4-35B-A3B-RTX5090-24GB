@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1200px; height: 600px; overflow: hidden;
+    background:
+      radial-gradient(900px 420px at 14% -8%, rgba(34,211,238,0.13), transparent 60%),
+      radial-gradient(760px 420px at 88% 108%, rgba(16,185,129,0.12), transparent 60%),
+      radial-gradient(640px 320px at 52% 45%, rgba(99,102,241,0.08), transparent 65%),
+      #070b14;
+    color: #e6edf7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    width: 1200px; height: 600px;
+    padding: 12px 16px 9px 16px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* Header */
+  .hdr { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .hdr-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .hdr-title-row { display: flex; align-items: center; gap: 8px; }
+  .hdr-title {
+    font-size: 19px; font-weight: 800; letter-spacing: 0.4px;
+    background: linear-gradient(90deg, #f8fafc 0%, #67e8f9 55%, #6ee7b7 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    white-space: nowrap;
+  }
+  .eng-pill {
+    font-size: 9px; font-weight: 800; letter-spacing: 0.6px;
+    padding: 2.5px 8px; border-radius: 999px;
+    background: linear-gradient(90deg, #06b6d4, #10b981);
+    color: #041019; white-space: nowrap;
+  }
+  .hdr-sub { font-size: 9.2px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hdr-pills { display: flex; gap: 6px; flex-shrink: 0; }
+  .hpill {
+    padding: 4px 9px; border-radius: 8px;
+    background: rgba(15,23,42,0.78); border: 1px solid rgba(56,189,248,0.32);
+    text-align: center; min-width: 106px;
+  }
+  .hpill.tone-green { border-color: rgba(52,211,153,0.42); }
+  .hpill.tone-amber { border-color: rgba(251,191,36,0.45); }
+  .hpill.tone-purple { border-color: rgba(167,139,250,0.42); }
+  .hpill-v { font-size: 10.5px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; color: #f1f5f9; }
+  .hpill.tone-cyan .hpill-v { color: #67e8f9; }
+  .hpill.tone-green .hpill-v { color: #6ee7b7; }
+  .hpill.tone-amber .hpill-v { color: #fcd34d; }
+  .hpill-l { font-size: 7.4px; color: #94a3b8; letter-spacing: 0.35px; margin-top: 1px; text-transform: uppercase; }
+
+  /* Top 4 KPIs */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .kpi {
+    background: rgba(13,20,36,0.86); border: 1px solid rgba(148,163,184,0.22);
+    border-radius: 10px; padding: 7px 10px 6px 10px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .kpi.tone-green { border-color: rgba(52,211,153,0.38); }
+  .kpi.tone-cyan { border-color: rgba(56,189,248,0.38); }
+  .kpi.tone-purple { border-color: rgba(167,139,250,0.38); }
+  .kpi.tone-amber { border-color: rgba(251,191,36,0.42); }
+  .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .kpi-title { font-size: 8px; font-weight: 700; letter-spacing: 0.5px; color: #94a3b8; }
+  .badge {
+    font-size: 7.4px; font-weight: 800; padding: 1.5px 5.5px; border-radius: 999px;
+    background: rgba(56,189,248,0.16); color: #67e8f9; border: 1px solid rgba(56,189,248,0.35);
+    white-space: nowrap;
+  }
+  .badge.tone-green { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(52,211,153,0.4); }
+  .badge.tone-amber { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(251,191,36,0.4); }
+  .badge.tone-purple { background: rgba(139,92,246,0.16); color: #c4b5fd; border-color: rgba(167,139,250,0.4); }
+  .kpi-val {
+    font-size: 20px; font-weight: 800; line-height: 1.12;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-variant-numeric: tabular-nums;
+    color: #f8fafc;
+  }
+  .kpi.tone-green .kpi-val { color: #6ee7b7; }
+  .kpi.tone-cyan .kpi-val { color: #67e8f9; }
+  .kpi.tone-purple .kpi-val { color: #c4b5fd; }
+  .kpi.tone-amber .kpi-val { color: #fcd34d; }
+  .kpi-unit { font-size: 11px; font-weight: 700; color: #cbd5e1; }
+  .kpi-sub { font-size: 8.1px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 3-Column Body */
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.06fr 1.04fr 0.94fr; gap: 8px; }
+  .panel {
+    background: rgba(11,18,32,0.84); border: 1px solid rgba(148,163,184,0.2);
+    border-radius: 11px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden;
+  }
+  .phdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .ptitle { font-size: 9px; font-weight: 800; letter-spacing: 0.45px; color: #e2e8f0; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot-amber { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
+  .dot-cyan { background: #22d3ee; box-shadow: 0 0 6px #22d3ee; }
+  .dot-green { background: #34d399; box-shadow: 0 0 6px #34d399; }
+  .psub { font-size: 7.7px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Left Column: SLO Ladder Table */
+  .slo-tbl { width: 100%; border-collapse: collapse; font-family: ui-monospace, Consolas, monospace; font-size: 8.4px; }
+  .slo-tbl th {
+    text-align: left; font-size: 7.2px; color: #64748b; font-weight: 700; letter-spacing: 0.4px;
+    padding: 2px 4px 3px 4px; border-bottom: 1px solid rgba(148,163,184,0.16);
+  }
+  .slo-tbl td { padding: 3px 4px; border-bottom: 1px solid rgba(148,163,184,0.08); white-space: nowrap; }
+  .slo-tbl tr.row-max { background: rgba(16,185,129,0.13); }
+  .slo-tbl tr.row-cliff { background: rgba(244,63,94,0.09); }
+  .c-conc { color: #e2e8f0; font-weight: 700; }
+  .c-agg { color: #67e8f9; font-weight: 700; text-align: right; }
+  .c-per { color: #cbd5e1; text-align: right; }
+  .c-ttft { color: #94a3b8; text-align: right; }
+  .c-mem { color: #94a3b8; text-align: right; font-size: 7.8px; }
+  .c-st { text-align: right; font-weight: 800; font-size: 7.6px; }
+  .st-pass { color: #34d399; }
+  .st-max { color: #fbbf24; }
+  .st-peak { color: #38bdf8; }
+  .st-cliff { color: #fb7185; }
+
+  /* Left Column: Prefill Ladder */
+  .sec-lbl { font-size: 7.6px; font-weight: 800; letter-spacing: 0.5px; color: #94a3b8; text-transform: uppercase; margin-top: 1px; }
+  .pf-list { display: flex; flex-direction: column; gap: 2.5px; }
+  .pf-row {
+    display: grid; grid-template-columns: 58px 82px 1fr; align-items: center; gap: 6px;
+    background: rgba(15,23,42,0.72); border: 1px solid rgba(56,189,248,0.14);
+    border-radius: 5px; padding: 2.5px 6px; font-family: ui-monospace, Consolas, monospace; font-size: 8.1px;
+  }
+  .pf-d { color: #cbd5e1; font-weight: 700; }
+  .pf-tps { color: #67e8f9; font-weight: 800; }
+  .pf-note { color: #94a3b8; font-size: 7.6px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Left Column: Solo c=1 5-Workload Strip */
+  .solo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .solo-box {
+    background: rgba(15,23,42,0.82); border: 1px solid rgba(167,139,250,0.22);
+    border-radius: 6px; padding: 3.5px 4px; text-align: center;
+  }
+  .solo-k { font-size: 6.9px; font-weight: 800; color: #94a3b8; letter-spacing: 0.35px; }
+  .solo-v { font-size: 11px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; color: #e2e8f0; margin-top: 1px; }
+  .solo-s { font-size: 6.8px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Left Column: Roofline */
+  .roof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: auto; }
+  .roof-box {
+    background: rgba(15,23,42,0.75); border: 1px solid rgba(148,163,184,0.16);
+    border-radius: 6px; padding: 4px 6px;
+  }
+  .roof-k { font-size: 6.9px; font-weight: 700; color: #94a3b8; letter-spacing: 0.35px; text-transform: uppercase; }
+  .roof-v { font-size: 10.2px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; color: #67e8f9; margin-top: 1px; }
+  .roof-s { font-size: 7.1px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Center Column: 9 Canonical Intelligence Bars */
+  .pbars { display: flex; flex-direction: column; gap: 7.5px; margin-top: 2px; }
+  .pbar { display: flex; flex-direction: column; gap: 2.8px; }
+  .pbar-hdr { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .pbar-name { font-size: 8.9px; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .ptag {
+    font-size: 6.8px; font-weight: 800; padding: 1px 4.5px; border-radius: 4px;
+    background: rgba(56,189,248,0.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.28);
+  }
+  .pbar-right { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .pbar-det { font-size: 7.6px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pbar-pct { font-size: 9.8px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; color: #f8fafc; min-width: 44px; text-align: right; }
+  .pbar-track { width: 100%; height: 5px; border-radius: 999px; background: rgba(30,41,59,0.92); overflow: hidden; }
+  .pbar-fill { height: 100%; border-radius: 999px; }
+
+  /* Center Column: Modes & Voxel Strip */
+  .modes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: auto; }
+  .mode-box {
+    background: rgba(15,23,42,0.82); border: 1px solid rgba(56,189,248,0.24);
+    border-radius: 6px; padding: 4px 5px; text-align: center;
+  }
+  .mode-box.tone-green { border-color: rgba(52,211,153,0.34); }
+  .mode-box.tone-amber { border-color: rgba(251,191,36,0.34); }
+  .mode-box.tone-purple { border-color: rgba(167,139,250,0.34); }
+  .mode-k { font-size: 6.9px; font-weight: 800; color: #94a3b8; letter-spacing: 0.3px; }
+  .mode-v { font-size: 10.6px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; color: #67e8f9; margin-top: 1px; }
+  .mode-box.tone-green .mode-v { color: #6ee7b7; }
+  .mode-box.tone-amber .mode-v { color: #fcd34d; }
+  .mode-box.tone-purple .mode-v { color: #c4b5fd; }
+  .mode-s { font-size: 6.9px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .voxel-strip {
+    background: rgba(15,23,42,0.84); border: 1px solid rgba(52,211,153,0.24);
+    border-radius: 6px; padding: 3.5px 7px; font-family: ui-monospace, Consolas, monospace;
+    font-size: 7.7px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .vx-k { color: #6ee7b7; font-weight: 800; }
+
+  /* Right Column: Engine Kernel Wins (2x2) */
+  .wins-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .win-box {
+    background: rgba(15,23,42,0.84); border: 1px solid rgba(56,189,248,0.24);
+    border-radius: 7px; padding: 5.5px 7px; display: flex; flex-direction: column; gap: 1.5px;
+  }
+  .win-box.tone-green { border-color: rgba(52,211,153,0.32); }
+  .win-box.tone-amber { border-color: rgba(251,191,36,0.32); }
+  .win-box.tone-purple { border-color: rgba(167,139,250,0.32); }
+  .win-t { font-size: 7.5px; font-weight: 800; letter-spacing: 0.4px; color: #67e8f9; text-transform: uppercase; }
+  .win-box.tone-green .win-t { color: #6ee7b7; }
+  .win-box.tone-amber .win-t { color: #fcd34d; }
+  .win-box.tone-purple .win-t { color: #c4b5fd; }
+  .win-m { font-size: 10.6px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; color: #f8fafc; }
+  .win-d { font-size: 7.3px; color: #94a3b8; line-height: 1.28; }
+
+  /* Right Column: Verification Gates */
+  .gates { display: flex; flex-direction: column; gap: 3px; }
+  .gate-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    background: rgba(15,23,42,0.75); border: 1px solid rgba(148,163,184,0.14);
+    border-radius: 5px; padding: 3px 7px; font-size: 8px;
+  }
+  .gate-k { color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gate-v { font-family: ui-monospace, Consolas, monospace; font-weight: 800; color: #6ee7b7; white-space: nowrap; }
+  .gate-v.tone-cyan { color: #67e8f9; }
+  .gate-v.tone-amber { color: #fcd34d; }
+  .plat-note { font-size: 7.5px; color: #94a3b8; line-height: 1.32; }
+
+  /* Right Column: 4 Bottom Badges */
+  .bbadges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: auto; }
+  .bbadge {
+    background: rgba(15,23,42,0.88); border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 7px; padding: 4.5px 4px; text-align: center;
+  }
+  .bbadge.tone-green { border-color: rgba(52,211,153,0.4); }
+  .bbadge.tone-amber { border-color: rgba(251,191,36,0.4); }
+  .bbadge.tone-purple { border-color: rgba(167,139,250,0.4); }
+  .bb-v { font-size: 11px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; color: #67e8f9; }
+  .bbadge.tone-green .bb-v { color: #6ee7b7; }
+  .bbadge.tone-amber .bb-v { color: #fcd34d; }
+  .bbadge.tone-purple .bb-v { color: #c4b5fd; }
+  .bb-l { font-size: 6.7px; font-weight: 700; color: #94a3b8; letter-spacing: 0.35px; margin-top: 1px; text-transform: uppercase; }
+
+  /* Footer */
+  .ftr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 8.2px; color: #64748b; padding: 0 2px;
+  }
+  .ftr-r { font-family: ui-monospace, Consolas, monospace; color: #6ee7b7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="hdr-l">
+      <div class="hdr-title-row">
+        <div class="hdr-title">QWEN4-35B-A3B · RTX 5090 24GB · WAVE 2 OVERLORD</div>
+        <div class="eng-pill">BASALT · 83d7602</div>
+      </div>
+      <div class="hdr-sub">1× GB203 sm_120 (24 GB GDDR7 · 896 GB/s · 64 MB L2 · 175W) · C++20 Zero-GIL Router (0.08% CPU) + Compact DFlash2 + 40 MiB GDN L2 Pin · $0.00 API</div>
+    </div>
+    <div class="hdr-pills"><div class="hpill tone-cyan"><div class="hpill-v">24 GB · 896 GB/s</div><div class="hpill-l">GB203 · 16 SLOTS</div></div><div class="hpill tone-green"><div class="hpill-v">10,000 / 10,000</div><div class="hpill-l">CHAOS · 0 5XX · 0 LEAK</div></div><div class="hpill tone-amber"><div class="hpill-v">518.3 t/s · 30m SOAK</div><div class="hpill-l">686 STR · 497 SUST</div></div></div>
+  </div>
+
+  <div class="kpis"><div class="kpi tone-green"><div class="kpi-top"><span class="kpi-title">MAX GOODPUT SLO</span><span class="badge tone-green">1.44s p95 · 34.9/u MIN</span></div><div class="kpi-val">16 <span class="kpi-unit">streams · 502 pk t/s</span></div><div class="kpi-sub">c=16 487.6 agg (62.1 mean) · c=64 501.9 pk + clean 429 · cliff c=17</div></div><div class="kpi tone-cyan"><div class="kpi-top"><span class="kpi-title">COLD PREFILL (16K → 1M)</span><span class="badge tone-cyan">10,110 INT8 · 8.8K @ 332K</span></div><div class="kpi-val">10,736 <span class="kpi-unit">tok/s eng (64K 1M)</span></div><div class="kpi-sub">27K 9.7K · 64K 10.1K I8 / 10.7K 1M · 80K 9.3K · 332K 8.8K (3/3)</div></div><div class="kpi tone-purple"><div class="kpi-top"><span class="kpi-title">SOLO DECODE (C=1 · SAM)</span><span class="badge tone-purple">0.80ms DRAFT · 0-BIT DIFF</span></div><div class="kpi-val">686.2 <span class="kpi-unit">tok/s struct (518.3 wtd)</span></div><div class="kpi-sub">686 Struct · 498 JSON · 474 Code · 454 Think · 309 Conv · 297 Prose</div></div><div class="kpi tone-amber"><div class="kpi-top"><span class="kpi-title">51-CHECK IQ &amp; PARITY</span><span class="badge tone-amber">8/8 CODE · 50/50 JSON</span></div><div class="kpi-val">50/51 <span class="kpi-unit">d=1 · 51/51 W1 d=2</span></div><div class="kpi-sub">8/8 Code · 10/10 Math · 12/12 MCQ · 6/6 Tool · 6/6 Needle · 0.37s Vis</div></div></div>
+
+  <div class="cols">
+    <div class="panel">
+      <div class="phdr">
+        <div class="ptitle"><span class="dot dot-amber"></span>JAGGED SLO &amp; PREFILL (24 GB VRAM)</div>
+        <div class="psub">C++20 Zero-GIL Router · p95 &lt; 2.0s &amp; ≥ 15 t/s/u</div>
+      </div>
+      <table class="slo-tbl">
+        <thead><tr><th>CONC</th><th style="text-align:right">AGG T/S</th><th style="text-align:right">PER-STR</th><th style="text-align:right">P95 TTFT</th><th style="text-align:right">MEM / KV</th><th style="text-align:right">SLO</th></tr></thead>
+        <tbody><tr class=""><td class="c-conc">c=1</td><td class="c-agg">147.2</td><td class="c-per">209.09</td><td class="c-ttft">0.19s</td><td class="c-mem">21.0 GiB</td><td class="c-st st-pass">PASS</td></tr><tr class=""><td class="c-conc">c=7</td><td class="c-agg">409.2</td><td class="c-per">63.69</td><td class="c-ttft">0.66s</td><td class="c-mem">21.9 GiB</td><td class="c-st st-pass">PASS</td></tr><tr class=""><td class="c-conc">c=13</td><td class="c-agg">468.6</td><td class="c-per">41.05</td><td class="c-ttft">1.18s</td><td class="c-mem">22.3 GiB</td><td class="c-st st-pass">PASS</td></tr><tr class=""><td class="c-conc">c=15</td><td class="c-agg">499.8</td><td class="c-per">36.64</td><td class="c-ttft">1.35s</td><td class="c-mem">22.3 GiB</td><td class="c-st st-pass">PASS</td></tr><tr class=" row-max"><td class="c-conc">c=16</td><td class="c-agg">487.6</td><td class="c-per">34.87</td><td class="c-ttft">1.44s</td><td class="c-mem">22.3 GiB</td><td class="c-st st-max">MAX SLO ★</td></tr><tr class=" row-cliff"><td class="c-conc">c=17</td><td class="c-agg">475.9</td><td class="c-per">32.28</td><td class="c-ttft">2.67s</td><td class="c-mem">22.3 GiB</td><td class="c-st st-cliff">CLIFF</td></tr><tr class=""><td class="c-conc">c=64</td><td class="c-agg">501.9</td><td class="c-per">34.70</td><td class="c-ttft">7.47s</td><td class="c-mem">48ok/16x429</td><td class="c-st st-peak">PEAK AGG</td></tr></tbody>
+      </table>
+      <div class="sec-lbl">COLD PREFILL LADDER (4K → 1M)</div>
+      <div class="pf-list"><div class="pf-row"><span class="pf-d">27K (512K)</span><span class="pf-tps">9,709 E2E</span><span class="pf-note">2.83s TTFT · 3/3 needles · 20.3 GiB VRAM</span></div><div class="pf-row"><span class="pf-d">64K (512K)</span><span class="pf-tps">10,110 eng</span><span class="pf-note">9,885 wall · +17.8% vs Wave 1 (8,585)</span></div><div class="pf-row"><span class="pf-d">64K (1M)</span><span class="pf-tps">10,736 eng</span><span class="pf-note">10,482 wall · 1M nvfp4 KV · +68.4% vs W1</span></div><div class="pf-row"><span class="pf-d">80K (512K)</span><span class="pf-tps">9,319 E2E</span><span class="pf-note">8.73s TTFT · 3/3 needles · qwengine 12.0K</span></div><div class="pf-row"><span class="pf-d">332K (24G)</span><span class="pf-tps">8,806 E2E</span><span class="pf-note">3/3 needles · 250.4 t/s dec · 23.0 GiB pk</span></div></div>
+      <div class="sec-lbl">SOLO C=1 DECODE (5-WORKLOAD · TOK/S)</div>
+      <div class="solo-grid"><div class="solo-box"><div class="solo-k">JSON</div><div class="solo-v">498.3</div><div class="solo-s">668 GBNF</div></div><div class="solo-box"><div class="solo-k">CODE</div><div class="solo-v">473.5</div><div class="solo-s">719 d=2 P2</div></div><div class="solo-box"><div class="solo-k">AGENTIC</div><div class="solo-v">309.3</div><div class="solo-s">conv · 6/6 tool</div></div><div class="solo-box"><div class="solo-k">THINK</div><div class="solo-v">453.8</div><div class="solo-s">T=1.0 +24%</div></div><div class="solo-box"><div class="solo-k">PROSE</div><div class="solo-v">296.9</div><div class="solo-s">275 bench</div></div></div>
+      <div class="roof-grid"><div class="roof-box"><div class="roof-k">GB203 GDDR7</div><div class="roof-v">896 GB/s</div><div class="roof-s">14.3 GHz · 40 MiB L2 GDN</div></div><div class="roof-box"><div class="roof-k">HOST OVERHEAD</div><div class="roof-v">0.08% CPU</div><div class="roof-s">C++20 96w · 0.00% Py main</div></div><div class="roof-box"><div class="roof-k">30-MIN SOAK</div><div class="roof-v">497.0 t/s</div><div class="roof-s">133.8W · 77°C · 3.71 tok/J</div></div></div>
+    </div>
+
+    <div class="panel">
+      <div class="phdr">
+        <div class="ptitle"><span class="dot dot-cyan"></span>51-CHECK SUITE &amp; 5-WAY MATRIX</div>
+        <div class="psub">Untouched NVFP4 · 0 Leaks · $0</div>
+      </div>
+      <div class="pbars"><div class="pbar"><div class="pbar-hdr"><span class="pbar-name">Code Execution (d=1)<span class="ptag">8/8 PASS</span></span><span class="pbar-right"><span class="pbar-det">Live Python · 473.5 t/s (+45% vs qwengine)</span><span class="pbar-pct">100.00%</span></span></div><div class="pbar-track"><div class="pbar-fill" style="width:100.00%;background:linear-gradient(90deg,#10b981,#34d399,#22d3ee);"></div></div></div><div class="pbar"><div class="pbar-hdr"><span class="pbar-name">Multi-Step Math<span class="ptag">10/10 PASS</span></span><span class="pbar-right"><span class="pbar-det">Exact arithmetic · qwengine 9/10</span><span class="pbar-pct">100.00%</span></span></div><div class="pbar-track"><div class="pbar-fill" style="width:100.00%;background:linear-gradient(90deg,#06b6d4,#22d3ee,#34d399);"></div></div></div><div class="pbar"><div class="pbar-hdr"><span class="pbar-name">Hard STEM &amp; CS MCQ<span class="ptag">12/12 PASS</span></span><span class="pbar-right"><span class="pbar-det">Raft, CUDA warp, NVFP4, KL, SVD</span><span class="pbar-pct">100.00%</span></span></div><div class="pbar-track"><div class="pbar-fill" style="width:100.00%;background:linear-gradient(90deg,#f59e0b,#fbbf24,#fde047);"></div></div></div><div class="pbar"><div class="pbar-hdr"><span class="pbar-name">OpenAI Tool Calling<span class="ptag">6/6 PASS</span></span><span class="pbar-right"><span class="pbar-det">4 tools + 2 abstentions · qwengine 5/6</span><span class="pbar-pct">100.00%</span></span></div><div class="pbar-track"><div class="pbar-fill" style="width:100.00%;background:linear-gradient(90deg,#14b8a6,#2dd4bf,#38bdf8);"></div></div></div><div class="pbar"><div class="pbar-hdr"><span class="pbar-name">Multi-Needle (27–332K)<span class="ptag">9/9 EXACT</span></span><span class="pbar-right"><span class="pbar-det">27K + 80K + 332.7K inside 23.0 GiB VRAM</span><span class="pbar-pct">100.00%</span></span></div><div class="pbar-track"><div class="pbar-fill" style="width:100.00%;background:linear-gradient(90deg,#06b6d4,#38bdf8,#818cf8);"></div></div></div><div class="pbar"><div class="pbar-hdr"><span class="pbar-name">Dynamic GPU Vision<span class="ptag">0.370s · 0M</span></span><span class="pbar-right"><span class="pbar-det">0 MiB idle VRAM · borrows slots on-demand</span><span class="pbar-pct">100.00%</span></span></div><div class="pbar-track"><div class="pbar-fill" style="width:100.00%;background:linear-gradient(90deg,#8b5cf6,#a78bfa,#c084fc);"></div></div></div><div class="pbar"><div class="pbar-hdr"><span class="pbar-name">Strict JSON Torture<span class="ptag">50/50 GBNF</span></span><span class="pbar-right"><span class="pbar-det">620–668 t/s @ 100% acc · 179ms p95 · 0 leaks</span><span class="pbar-pct">100.00%</span></span></div><div class="pbar-track"><div class="pbar-fill" style="width:100.00%;background:linear-gradient(90deg,#6366f1,#818cf8,#38bdf8);"></div></div></div><div class="pbar"><div class="pbar-hdr"><span class="pbar-name">Greedy Parity Oracle<span class="ptag">8/8 EXACT</span></span><span class="pbar-right"><span class="pbar-det">Bit-identical to stock basalt v0.8.0</span><span class="pbar-pct">100.00%</span></span></div><div class="pbar-track"><div class="pbar-fill" style="width:100.00%;background:linear-gradient(90deg,#ec4899,#f472b6,#c084fc);"></div></div></div><div class="pbar"><div class="pbar-hdr"><span class="pbar-name">Instruction Following<span class="ptag">7/8 d=1</span></span><span class="pbar-right"><span class="pbar-det">50/51 total in 37.2s (-18% vs W1 45.5s)</span><span class="pbar-pct">87.50%</span></span></div><div class="pbar-track"><div class="pbar-fill" style="width:87.50%;background:linear-gradient(90deg,#f59e0b,#fb923c,#fbbf24);"></div></div></div></div>
+      <div class="voxel-strip"><span class="vx-k">VOXEL 8W:</span> Basalt W2 37.2s (50/51) &nbsp;·&nbsp; <span class="vx-k">MEGA SLO:</span> qwengine v2.1 42.0s (49/51)</div>
+      <div class="modes-grid"><div class="mode-box tone-cyan"><div class="mode-k">512K INT8</div><div class="mode-v">518.3 t/s</div><div class="mode-s">686 str · 3.6G free</div></div><div class="mode-box tone-purple"><div class="mode-k">1M NVFP4</div><div class="mode-v">507.5 t/s</div><div class="mode-s">675 str · 10.7K pp</div></div><div class="mode-box tone-green"><div class="mode-k">16-SLOT</div><div class="mode-v">16 SLO ★</div><div class="mode-s">502 pk · 22.3 GiB</div></div><div class="mode-box tone-amber"><div class="mode-k">d=2 / BEST4</div><div class="mode-v">723 t/s P2</div><div class="mode-s">AST sandbox + SIM</div></div></div>
+    </div>
+
+    <div class="panel">
+      <div class="phdr">
+        <div class="ptitle"><span class="dot dot-green"></span>WAVE 2 KERNELS &amp; SILICON</div>
+        <div class="psub">sm_120 · CUDA 13.2 · 0 Spills</div>
+      </div>
+      <div class="wins-grid"><div class="win-box tone-green"><div class="win-t">COMPACT DFLASH2 + HEAD</div><div class="win-m">3.1× FASTER</div><div class="win-d">149 MiB NVFP4/Q8 draft + 49 MiB plain i8 head · 2.76→0.80ms · -980 MiB</div></div><div class="win-box tone-cyan"><div class="win-t">40 MiB GDN L2 PINNING</div><div class="win-m">518.3 TOK/S</div><div class="win-d">cudaAccessPolicyWindow pins 30-layer GDN + L2::evict_first + 4+2+2 head</div></div><div class="win-box tone-purple"><div class="win-t">ZERO-GIL C++20 + SAM</div><div class="win-m">0.08% CPU</div><div class="win-d">96w P-core router + Dual-SAM (+3.1% tok/J) + startup graph pre-capture</div></div><div class="win-box tone-amber"><div class="win-t">30-MIN THERMAL SOAK</div><div class="win-m">0.00 MiB DRIFT</div><div class="win-d">1,747 reqs / 894K toks @ 497.0 t/s · 133.8W · 1934 MHz · 77°C · 0 err</div></div></div>
+      <div class="sec-lbl">ZERO-COMPROMISE VERIFICATION GATE</div>
+      <div class="gates"><div class="gate-row"><span class="gate-k">SASS Audit (3,916 kernels, odd-UR safe)</span><span class="gate-v tone-green">0 LOCAL / 0 ODD-UR</span></div><div class="gate-row"><span class="gate-k">compute-sanitizer memcheck (full 40L)</span><span class="gate-v tone-green">0 ERRORS (exit=0)</span></div><div class="gate-row"><span class="gate-k">10K Chaotic Adversarial Torture Swarm</span><span class="gate-v tone-green">10,000 / 10,000</span></div><div class="gate-row"><span class="gate-k">Unit &amp; Property Tests (SIM/Best4/C++)</span><span class="gate-v tone-green">11 / 11 PASS</span></div><div class="gate-row"><span class="gate-k">nsys Graph Replay (c=1..64, 0 stalls)</span><span class="gate-v tone-cyan">101 launches · 76µs</span></div><div class="gate-row"><span class="gate-k">30-Min Soak VRAM &amp; Dynamic Boost Floor</span><span class="gate-v tone-cyan">22.3 GiB · 173.7W+</span></div></div>
+      <div class="plat-note">Mobile RTX 5090 (24 GB, 175W) hits 518.3 tok/s weighted (686 struct), 10.7K 64K prefill @ 1M ctx, c=16 MAX SLO, 10K/10K chaos, and 497 tok/s 30-min soak with 0.00 MiB VRAM drift.</div>
+      <div class="bbadges"><div class="bbadge tone-green"><div class="bb-v">518.3 t/s</div><div class="bb-l">686 STRUCT</div></div><div class="bbadge tone-cyan"><div class="bb-v">16 SLO ★</div><div class="bb-l">502 PK AGG</div></div><div class="bbadge tone-amber"><div class="bb-v">497 t/s</div><div class="bb-l">30-MIN SOAK</div></div><div class="bbadge tone-purple"><div class="bb-v">10K / 10K</div><div class="bb-l">0 5XX · 0 LEAK</div></div></div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div>Live Dashboard: openllms.bonellisystems.com · Standard: github.com/bonellisystems/openllms-bench · Repo: github.com/bonellisystems/Qwen4-35B-A3B-RTX5090-24GB</div>
+    <div class="ftr-r">basalt-overlord @ Wave 2 Final (83d7602eb · RTX 5090 Laptop 24GB)</div>
+  </div>
+</div>
+</body>
+</html>

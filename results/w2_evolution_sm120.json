@@ -1,0 +1,740 @@
+{
+  "runs": [
+    {
+      "name": "01_overlord_default_l2_drafthead36",
+      "exp_flags": [
+        "dflash2_nvfp4=1",
+        "df_compact_head=1",
+        "df_solo_graph=1",
+        "df_commit_graph=1",
+        "l2_persist_target=1",
+        "l2_persist_mib=36"
+      ],
+      "env": {
+        "BASALT_SAM": "1"
+      },
+      "returncode": 0,
+      "wall_s": 51.36,
+      "nvml": {
+        "samples": 87,
+        "active_samples": 46,
+        "mean_power_w": 131.76,
+        "peak_power_w": 171.76,
+        "mean_sm_mhz": 1912.9,
+        "mean_mem_mhz": 13614.0,
+        "peak_temp_c": 66.0,
+        "peak_vram_mib": 20986.0
+      },
+      "commit": "2d308e504e",
+      "weighted_decode_tps": 516.39,
+      "tok_per_joule": 3.919,
+      "vram_free_mib": 3627,
+      "fixtures": {
+        "tg conv": {
+          "tok_s": 309.2,
+          "accept_pct": 56.68,
+          "draft_len": 2.615,
+          "ms_per_window": 8.012,
+          "mix_verify_ms": 7.201,
+          "draft_overhead_ms": 0.811,
+          "verify_t1_ms": 5.414,
+          "verify_t8_ms": 10.098
+        },
+        "tg struct": {
+          "tok_s": 682.61,
+          "accept_pct": 93.23,
+          "draft_len": 6.851,
+          "ms_per_window": 10.819,
+          "mix_verify_ms": 9.864,
+          "draft_overhead_ms": 0.955,
+          "verify_t1_ms": 4.571,
+          "verify_t8_ms": 9.95
+        },
+        "tg prose": {
+          "tok_s": 273.98,
+          "accept_pct": 48.17,
+          "draft_len": 2.219,
+          "ms_per_window": 7.552,
+          "mix_verify_ms": 6.748,
+          "draft_overhead_ms": 0.804,
+          "verify_t1_ms": 5.386,
+          "verify_t8_ms": 8.947
+        },
+        "tg grammar": {
+          "tok_s": 324.08,
+          "accept_pct": 63.62,
+          "draft_len": 2.485,
+          "ms_per_window": 7.963,
+          "mix_verify_ms": 7.123,
+          "draft_overhead_ms": 0.841,
+          "verify_t1_ms": 5.558,
+          "verify_t8_ms": 9.882
+        }
+      }
+    },
+    {
+      "name": "02_ablate_no_l2_persist",
+      "exp_flags": [
+        "dflash2_nvfp4=1",
+        "df_compact_head=1",
+        "df_solo_graph=1",
+        "df_commit_graph=1",
+        "l2_persist_target=0",
+        "l2_persist_mib=0"
+      ],
+      "env": {
+        "BASALT_SAM": "1"
+      },
+      "returncode": 0,
+      "wall_s": 43.56,
+      "nvml": {
+        "samples": 80,
+        "active_samples": 46,
+        "mean_power_w": 132.54,
+        "peak_power_w": 176.15,
+        "mean_sm_mhz": 1925.2,
+        "mean_mem_mhz": 13648.8,
+        "peak_temp_c": 71.0,
+        "peak_vram_mib": 21164.0
+      },
+      "commit": "2d308e504e",
+      "weighted_decode_tps": 517.44,
+      "tok_per_joule": 3.904,
+      "vram_free_mib": 3627,
+      "fixtures": {
+        "tg conv": {
+          "tok_s": 307.71,
+          "accept_pct": 56.68,
+          "draft_len": 2.615,
+          "ms_per_window": 8.051,
+          "mix_verify_ms": 7.212,
+          "draft_overhead_ms": 0.839,
+          "verify_t1_ms": 5.464,
+          "verify_t8_ms": 9.963
+        },
+        "tg struct": {
+          "tok_s": 685.03,
+          "accept_pct": 93.23,
+          "draft_len": 6.851,
+          "ms_per_window": 10.781,
+          "mix_verify_ms": 9.824,
+          "draft_overhead_ms": 0.957,
+          "verify_t1_ms": 4.537,
+          "verify_t8_ms": 9.903
+        },
+        "tg prose": {
+          "tok_s": 275.01,
+          "accept_pct": 48.17,
+          "draft_len": 2.219,
+          "ms_per_window": 7.523,
+          "mix_verify_ms": 6.727,
+          "draft_overhead_ms": 0.796,
+          "verify_t1_ms": 5.346,
+          "verify_t8_ms": 9.121
+        },
+        "tg grammar": {
+          "tok_s": 326.95,
+          "accept_pct": 63.62,
+          "draft_len": 2.485,
+          "ms_per_window": 7.893,
+          "mix_verify_ms": 7.05,
+          "draft_overhead_ms": 0.843,
+          "verify_t1_ms": 5.499,
+          "verify_t8_ms": 9.697
+        }
+      }
+    },
+    {
+      "name": "03_l2_target1_40mib_max",
+      "exp_flags": [
+        "dflash2_nvfp4=1",
+        "df_compact_head=1",
+        "df_solo_graph=1",
+        "df_commit_graph=1",
+        "l2_persist_target=1",
+        "l2_persist_mib=40"
+      ],
+      "env": {
+        "BASALT_SAM": "1"
+      },
+      "returncode": 0,
+      "wall_s": 43.83,
+      "nvml": {
+        "samples": 80,
+        "active_samples": 47,
+        "mean_power_w": 133.52,
+        "peak_power_w": 172.79,
+        "mean_sm_mhz": 1930.4,
+        "mean_mem_mhz": 13677.6,
+        "peak_temp_c": 73.0,
+        "peak_vram_mib": 20782.0
+      },
+      "commit": "2d308e504e",
+      "weighted_decode_tps": 513.43,
+      "tok_per_joule": 3.845,
+      "vram_free_mib": 3627,
+      "fixtures": {
+        "tg conv": {
+          "tok_s": 307.42,
+          "accept_pct": 56.68,
+          "draft_len": 2.615,
+          "ms_per_window": 8.059,
+          "mix_verify_ms": 7.233,
+          "draft_overhead_ms": 0.826,
+          "verify_t1_ms": 5.479,
+          "verify_t8_ms": 9.948
+        },
+        "tg struct": {
+          "tok_s": 678.25,
+          "accept_pct": 93.23,
+          "draft_len": 6.851,
+          "ms_per_window": 10.889,
+          "mix_verify_ms": 9.934,
+          "draft_overhead_ms": 0.954,
+          "verify_t1_ms": 4.573,
+          "verify_t8_ms": 10.021
+        },
+        "tg prose": {
+          "tok_s": 272.86,
+          "accept_pct": 48.17,
+          "draft_len": 2.219,
+          "ms_per_window": 7.583,
+          "mix_verify_ms": 6.785,
+          "draft_overhead_ms": 0.797,
+          "verify_t1_ms": 5.479,
+          "verify_t8_ms": 9.376
+        },
+        "tg grammar": {
+          "tok_s": 323.25,
+          "accept_pct": 63.62,
+          "draft_len": 2.485,
+          "ms_per_window": 7.984,
+          "mix_verify_ms": 7.158,
+          "draft_overhead_ms": 0.826,
+          "verify_t1_ms": 5.576,
+          "verify_t8_ms": 9.819
+        }
+      }
+    },
+    {
+      "name": "04_l2_target2_dfweights40",
+      "exp_flags": [
+        "dflash2_nvfp4=1",
+        "df_compact_head=1",
+        "df_solo_graph=1",
+        "df_commit_graph=1",
+        "l2_persist_target=2",
+        "l2_persist_mib=40"
+      ],
+      "env": {
+        "BASALT_SAM": "1"
+      },
+      "returncode": 0,
+      "wall_s": 44.12,
+      "nvml": {
+        "samples": 81,
+        "active_samples": 47,
+        "mean_power_w": 133.26,
+        "peak_power_w": 173.85,
+        "mean_sm_mhz": 1895.2,
+        "mean_mem_mhz": 13564.8,
+        "peak_temp_c": 75.0,
+        "peak_vram_mib": 20782.0
+      },
+      "commit": "2d308e504e",
+      "weighted_decode_tps": 515.88,
+      "tok_per_joule": 3.871,
+      "vram_free_mib": 3627,
+      "fixtures": {
+        "tg conv": {
+          "tok_s": 306.44,
+          "accept_pct": 56.68,
+          "draft_len": 2.615,
+          "ms_per_window": 8.085,
+          "mix_verify_ms": 7.227,
+          "draft_overhead_ms": 0.857,
+          "verify_t1_ms": 5.47,
+          "verify_t8_ms": 9.961
+        },
+        "tg struct": {
+          "tok_s": 682.82,
+          "accept_pct": 93.23,
+          "draft_len": 6.851,
+          "ms_per_window": 10.816,
+          "mix_verify_ms": 9.869,
+          "draft_overhead_ms": 0.946,
+          "verify_t1_ms": 4.56,
+          "verify_t8_ms": 9.958
+        },
+        "tg prose": {
+          "tok_s": 274.56,
+          "accept_pct": 48.17,
+          "draft_len": 2.219,
+          "ms_per_window": 7.536,
+          "mix_verify_ms": 6.728,
+          "draft_overhead_ms": 0.808,
+          "verify_t1_ms": 5.379,
+          "verify_t8_ms": 9.111
+        },
+        "tg grammar": {
+          "tok_s": 324.88,
+          "accept_pct": 63.62,
+          "draft_len": 2.485,
+          "ms_per_window": 7.944,
+          "mix_verify_ms": 7.084,
+          "draft_overhead_ms": 0.859,
+          "verify_t1_ms": 5.587,
+          "verify_t8_ms": 9.805
+        }
+      }
+    },
+    {
+      "name": "05_l2_target3_gdnstate40",
+      "exp_flags": [
+        "dflash2_nvfp4=1",
+        "df_compact_head=1",
+        "df_solo_graph=1",
+        "df_commit_graph=1",
+        "l2_persist_target=3",
+        "l2_persist_mib=40"
+      ],
+      "env": {
+        "BASALT_SAM": "1"
+      },
+      "returncode": 0,
+      "wall_s": 44.09,
+      "nvml": {
+        "samples": 81,
+        "active_samples": 46,
+        "mean_power_w": 135.52,
+        "peak_power_w": 188.98,
+        "mean_sm_mhz": 1939.6,
+        "mean_mem_mhz": 13714.0,
+        "peak_temp_c": 76.0,
+        "peak_vram_mib": 20982.0
+      },
+      "commit": "2d308e504e",
+      "weighted_decode_tps": 517.75,
+      "tok_per_joule": 3.82,
+      "vram_free_mib": 3627,
+      "fixtures": {
+        "tg conv": {
+          "tok_s": 306.68,
+          "accept_pct": 56.68,
+          "draft_len": 2.615,
+          "ms_per_window": 8.078,
+          "mix_verify_ms": 7.251,
+          "draft_overhead_ms": 0.827,
+          "verify_t1_ms": 5.513,
+          "verify_t8_ms": 9.817
+        },
+        "tg struct": {
+          "tok_s": 685.2,
+          "accept_pct": 93.23,
+          "draft_len": 6.851,
+          "ms_per_window": 10.778,
+          "mix_verify_ms": 9.823,
+          "draft_overhead_ms": 0.955,
+          "verify_t1_ms": 4.572,
+          "verify_t8_ms": 9.91
+        },
+        "tg prose": {
+          "tok_s": 276.25,
+          "accept_pct": 48.17,
+          "draft_len": 2.219,
+          "ms_per_window": 7.489,
+          "mix_verify_ms": 6.706,
+          "draft_overhead_ms": 0.784,
+          "verify_t1_ms": 5.34,
+          "verify_t8_ms": 9.328
+        },
+        "tg grammar": {
+          "tok_s": 326.86,
+          "accept_pct": 63.62,
+          "draft_len": 2.485,
+          "ms_per_window": 7.896,
+          "mix_verify_ms": 7.05,
+          "draft_overhead_ms": 0.846,
+          "verify_t1_ms": 5.476,
+          "verify_t8_ms": 9.655
+        }
+      }
+    },
+    {
+      "name": "06_l2_target4_arena36",
+      "exp_flags": [
+        "dflash2_nvfp4=1",
+        "df_compact_head=1",
+        "df_solo_graph=1",
+        "df_commit_graph=1",
+        "l2_persist_target=4",
+        "l2_persist_mib=36"
+      ],
+      "env": {
+        "BASALT_SAM": "1"
+      },
+      "returncode": 0,
+      "wall_s": 43.53,
+      "nvml": {
+        "samples": 80,
+        "active_samples": 47,
+        "mean_power_w": 136.12,
+        "peak_power_w": 174.68,
+        "mean_sm_mhz": 1923.1,
+        "mean_mem_mhz": 13613.8,
+        "peak_temp_c": 77.0,
+        "peak_vram_mib": 20782.0
+      },
+      "commit": "2d308e504e",
+      "weighted_decode_tps": 516.89,
+      "tok_per_joule": 3.797,
+      "vram_free_mib": 3627,
+      "fixtures": {
+        "tg conv": {
+          "tok_s": 306.48,
+          "accept_pct": 56.68,
+          "draft_len": 2.615,
+          "ms_per_window": 8.084,
+          "mix_verify_ms": 7.248,
+          "draft_overhead_ms": 0.835,
+          "verify_t1_ms": 5.509,
+          "verify_t8_ms": 9.88
+        },
+        "tg struct": {
+          "tok_s": 684.39,
+          "accept_pct": 93.23,
+          "draft_len": 6.851,
+          "ms_per_window": 10.791,
+          "mix_verify_ms": 9.841,
+          "draft_overhead_ms": 0.95,
+          "verify_t1_ms": 4.577,
+          "verify_t8_ms": 9.926
+        },
+        "tg prose": {
+          "tok_s": 275.26,
+          "accept_pct": 48.17,
+          "draft_len": 2.219,
+          "ms_per_window": 7.516,
+          "mix_verify_ms": 6.712,
+          "draft_overhead_ms": 0.804,
+          "verify_t1_ms": 5.36,
+          "verify_t8_ms": 8.997
+        },
+        "tg grammar": {
+          "tok_s": 325.71,
+          "accept_pct": 63.62,
+          "draft_len": 2.485,
+          "ms_per_window": 7.923,
+          "mix_verify_ms": 7.082,
+          "draft_overhead_ms": 0.841,
+          "verify_t1_ms": 5.503,
+          "verify_t8_ms": 9.804
+        }
+      }
+    },
+    {
+      "name": "07_hc_pf_next_on",
+      "exp_flags": [
+        "dflash2_nvfp4=1",
+        "df_compact_head=1",
+        "df_solo_graph=1",
+        "df_commit_graph=1",
+        "l2_persist_target=1",
+        "l2_persist_mib=40",
+        "hc_pf_next=1"
+      ],
+      "env": {
+        "BASALT_SAM": "1"
+      },
+      "returncode": 0,
+      "wall_s": 43.95,
+      "nvml": {
+        "samples": 81,
+        "active_samples": 48,
+        "mean_power_w": 134.57,
+        "peak_power_w": 172.79,
+        "mean_sm_mhz": 1948.7,
+        "mean_mem_mhz": 13580.2,
+        "peak_temp_c": 77.0,
+        "peak_vram_mib": 20782.0
+      },
+      "commit": "2d308e504e",
+      "weighted_decode_tps": 512.98,
+      "tok_per_joule": 3.812,
+      "vram_free_mib": 3627,
+      "fixtures": {
+        "tg conv": {
+          "tok_s": 304.95,
+          "accept_pct": 56.68,
+          "draft_len": 2.615,
+          "ms_per_window": 8.124,
+          "mix_verify_ms": 7.325,
+          "draft_overhead_ms": 0.799,
+          "verify_t1_ms": 5.673,
+          "verify_t8_ms": 9.953
+        },
+        "tg struct": {
+          "tok_s": 678.75,
+          "accept_pct": 93.23,
+          "draft_len": 6.851,
+          "ms_per_window": 10.88,
+          "mix_verify_ms": 9.933,
+          "draft_overhead_ms": 0.947,
+          "verify_t1_ms": 4.58,
+          "verify_t8_ms": 10.023
+        },
+        "tg prose": {
+          "tok_s": 273.07,
+          "accept_pct": 48.17,
+          "draft_len": 2.219,
+          "ms_per_window": 7.577,
+          "mix_verify_ms": 6.787,
+          "draft_overhead_ms": 0.789,
+          "verify_t1_ms": 5.45,
+          "verify_t8_ms": 9.178
+        },
+        "tg grammar": {
+          "tok_s": 323.65,
+          "accept_pct": 63.62,
+          "draft_len": 2.485,
+          "ms_per_window": 7.974,
+          "mix_verify_ms": 7.156,
+          "draft_overhead_ms": 0.817,
+          "verify_t1_ms": 5.482,
+          "verify_t8_ms": 9.69
+        }
+      }
+    },
+    {
+      "name": "08_hc_pf_next_head_pf16",
+      "exp_flags": [
+        "dflash2_nvfp4=1",
+        "df_compact_head=1",
+        "df_solo_graph=1",
+        "df_commit_graph=1",
+        "l2_persist_target=1",
+        "l2_persist_mib=40",
+        "hc_pf_next=1",
+        "head_pf=16"
+      ],
+      "env": {
+        "BASALT_SAM": "1"
+      },
+      "returncode": 0,
+      "wall_s": 43.81,
+      "nvml": {
+        "samples": 80,
+        "active_samples": 47,
+        "mean_power_w": 133.9,
+        "peak_power_w": 158.32,
+        "mean_sm_mhz": 1927.3,
+        "mean_mem_mhz": 13564.8,
+        "peak_temp_c": 77.0,
+        "peak_vram_mib": 20782.0
+      },
+      "commit": "2d308e504e",
+      "weighted_decode_tps": 511.65,
+      "tok_per_joule": 3.821,
+      "vram_free_mib": 3627,
+      "fixtures": {
+        "tg conv": {
+          "tok_s": 303.35,
+          "accept_pct": 56.68,
+          "draft_len": 2.615,
+          "ms_per_window": 8.167,
+          "mix_verify_ms": 7.311,
+          "draft_overhead_ms": 0.856,
+          "verify_t1_ms": 5.572,
+          "verify_t8_ms": 9.926
+        },
+        "tg struct": {
+          "tok_s": 677.56,
+          "accept_pct": 93.23,
+          "draft_len": 6.851,
+          "ms_per_window": 10.899,
+          "mix_verify_ms": 9.957,
+          "draft_overhead_ms": 0.943,
+          "verify_t1_ms": 4.598,
+          "verify_t8_ms": 10.042
+        },
+        "tg prose": {
+          "tok_s": 272.37,
+          "accept_pct": 48.17,
+          "draft_len": 2.219,
+          "ms_per_window": 7.596,
+          "mix_verify_ms": 6.808,
+          "draft_overhead_ms": 0.788,
+          "verify_t1_ms": 5.534,
+          "verify_t8_ms": 9.169
+        },
+        "tg grammar": {
+          "tok_s": 322.6,
+          "accept_pct": 63.62,
+          "draft_len": 2.485,
+          "ms_per_window": 8.0,
+          "mix_verify_ms": 7.145,
+          "draft_overhead_ms": 0.855,
+          "verify_t1_ms": 5.52,
+          "verify_t8_ms": 9.819
+        }
+      }
+    },
+    {
+      "name": "09_commit_early_on",
+      "exp_flags": [
+        "dflash2_nvfp4=1",
+        "df_compact_head=1",
+        "df_solo_graph=1",
+        "df_commit_graph=1",
+        "l2_persist_target=1",
+        "l2_persist_mib=40",
+        "commit_early=1"
+      ],
+      "env": {
+        "BASALT_SAM": "1"
+      },
+      "returncode": 0,
+      "wall_s": 43.97,
+      "nvml": {
+        "samples": 81,
+        "active_samples": 48,
+        "mean_power_w": 137.0,
+        "peak_power_w": 186.79,
+        "mean_sm_mhz": 1967.5,
+        "mean_mem_mhz": 13565.6,
+        "peak_temp_c": 78.0,
+        "peak_vram_mib": 21094.0
+      },
+      "commit": "2d308e504e",
+      "weighted_decode_tps": 512.19,
+      "tok_per_joule": 3.739,
+      "vram_free_mib": 3627,
+      "fixtures": {
+        "tg conv": {
+          "tok_s": 304.44,
+          "accept_pct": 56.68,
+          "draft_len": 2.615,
+          "ms_per_window": 8.138,
+          "mix_verify_ms": 7.289,
+          "draft_overhead_ms": 0.849,
+          "verify_t1_ms": 5.603,
+          "verify_t8_ms": 9.875
+        },
+        "tg struct": {
+          "tok_s": 678.25,
+          "accept_pct": 93.23,
+          "draft_len": 6.851,
+          "ms_per_window": 10.888,
+          "mix_verify_ms": 9.927,
+          "draft_overhead_ms": 0.961,
+          "verify_t1_ms": 4.584,
+          "verify_t8_ms": 10.016
+        },
+        "tg prose": {
+          "tok_s": 272.15,
+          "accept_pct": 48.17,
+          "draft_len": 2.219,
+          "ms_per_window": 7.602,
+          "mix_verify_ms": 6.786,
+          "draft_overhead_ms": 0.816,
+          "verify_t1_ms": 5.463,
+          "verify_t8_ms": 9.126
+        },
+        "tg grammar": {
+          "tok_s": 322.75,
+          "accept_pct": 63.62,
+          "draft_len": 2.485,
+          "ms_per_window": 7.996,
+          "mix_verify_ms": 7.176,
+          "draft_overhead_ms": 0.821,
+          "verify_t1_ms": 5.637,
+          "verify_t8_ms": 9.723
+        }
+      }
+    },
+    {
+      "name": "10_sam_off_ablation",
+      "exp_flags": [
+        "dflash2_nvfp4=1",
+        "df_compact_head=1",
+        "df_solo_graph=1",
+        "df_commit_graph=1",
+        "l2_persist_target=1",
+        "l2_persist_mib=40"
+      ],
+      "env": {
+        "BASALT_SAM": "0"
+      },
+      "returncode": 0,
+      "wall_s": 44.19,
+      "nvml": {
+        "samples": 81,
+        "active_samples": 46,
+        "mean_power_w": 137.18,
+        "peak_power_w": 200.56,
+        "mean_sm_mhz": 1972.1,
+        "mean_mem_mhz": 13548.8,
+        "peak_temp_c": 78.0,
+        "peak_vram_mib": 20782.0
+      },
+      "commit": "2d308e504e",
+      "weighted_decode_tps": 511.83,
+      "tok_per_joule": 3.731,
+      "vram_free_mib": 3627,
+      "fixtures": {
+        "tg conv": {
+          "tok_s": 303.98,
+          "accept_pct": 56.68,
+          "draft_len": 2.615,
+          "ms_per_window": 8.15,
+          "mix_verify_ms": 7.346,
+          "draft_overhead_ms": 0.804,
+          "verify_t1_ms": 5.626,
+          "verify_t8_ms": 9.958
+        },
+        "tg struct": {
+          "tok_s": 678.51,
+          "accept_pct": 93.23,
+          "draft_len": 6.851,
+          "ms_per_window": 10.884,
+          "mix_verify_ms": 9.942,
+          "draft_overhead_ms": 0.942,
+          "verify_t1_ms": 4.556,
+          "verify_t8_ms": 10.029
+        },
+        "tg prose": {
+          "tok_s": 271.41,
+          "accept_pct": 48.17,
+          "draft_len": 2.219,
+          "ms_per_window": 7.623,
+          "mix_verify_ms": 6.832,
+          "draft_overhead_ms": 0.791,
+          "verify_t1_ms": 5.503,
+          "verify_t8_ms": 9.178
+        },
+        "tg grammar": {
+          "tok_s": 322.94,
+          "accept_pct": 63.62,
+          "draft_len": 2.485,
+          "ms_per_window": 7.992,
+          "mix_verify_ms": 7.156,
+          "draft_overhead_ms": 0.835,
+          "verify_t1_ms": 5.616,
+          "verify_t8_ms": 9.809
+        }
+      }
+    }
+  ],
+  "ranked": [
+    "05_l2_target3_gdnstate40",
+    "02_ablate_no_l2_persist",
+    "06_l2_target4_arena36",
+    "01_overlord_default_l2_drafthead36",
+    "04_l2_target2_dfweights40",
+    "03_l2_target1_40mib_max",
+    "07_hc_pf_next_on",
+    "09_commit_early_on",
+    "10_sam_off_ablation",
+    "08_hc_pf_next_head_pf16"
+  ]
+}

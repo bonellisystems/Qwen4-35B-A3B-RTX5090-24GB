@@ -1,0 +1,135 @@
+{
+  "schema": "openllms-card/v2",
+  "header": {
+    "model": "QWEN4-35B-A3B",
+    "rig": "RTX 5090 24GB",
+    "wave": "WAVE 2 OVERLORD",
+    "engine_badge": "BASALT · 83d7602",
+    "subtitle": "1× GB203 sm_120 (24 GB GDDR7 · 896 GB/s · 64 MB L2 · 175W) · C++20 Zero-GIL Router (0.08% CPU) + Compact DFlash2 + 40 MiB GDN L2 Pin · $0.00 API",
+    "pills": [
+      { "value": "24 GB · 896 GB/s", "label": "GB203 · 16 SLOTS", "tone": "cyan" },
+      { "value": "10,000 / 10,000", "label": "CHAOS · 0 5XX · 0 LEAK", "tone": "green" },
+      { "value": "518.3 t/s · 30m SOAK", "label": "686 STR · 497 SUST", "tone": "amber" }
+    ]
+  },
+  "top_kpis": {
+    "max_slo": {
+      "title": "MAX GOODPUT SLO",
+      "value": "16",
+      "unit": "streams · 502 pk t/s",
+      "badge": "1.44s p95 · 34.9/u MIN",
+      "subline": "c=16 487.6 agg (62.1 mean) · c=64 501.9 pk + clean 429 · cliff c=17",
+      "tone": "green"
+    },
+    "cold_prefill": {
+      "title": "COLD PREFILL (16K → 1M)",
+      "value": "10,736",
+      "unit": "tok/s eng (64K 1M)",
+      "badge": "10,110 INT8 · 8.8K @ 332K",
+      "subline": "27K 9.7K · 64K 10.1K I8 / 10.7K 1M · 80K 9.3K · 332K 8.8K (3/3)",
+      "tone": "cyan"
+    },
+    "solo_decode": {
+      "title": "SOLO DECODE (C=1 · SAM)",
+      "value": "686.2",
+      "unit": "tok/s struct (518.3 wtd)",
+      "badge": "0.80ms DRAFT · 0-BIT DIFF",
+      "subline": "686 Struct · 498 JSON · 474 Code · 454 Think · 309 Conv · 297 Prose",
+      "tone": "purple"
+    },
+    "iq_and_vulcan": {
+      "title": "51-CHECK IQ & PARITY",
+      "value": "50/51",
+      "unit": "d=1 · 51/51 W1 d=2",
+      "badge": "8/8 CODE · 50/50 JSON",
+      "subline": "8/8 Code · 10/10 Math · 12/12 MCQ · 6/6 Tool · 6/6 Needle · 0.37s Vis",
+      "tone": "amber"
+    }
+  },
+  "speed_column": {
+    "title": "JAGGED SLO & PREFILL (24 GB VRAM)",
+    "subtitle": "C++20 Zero-GIL Router · p95 < 2.0s & ≥ 15 t/s/u",
+    "slo_ladder": [
+      { "conc": "c=1", "agg_tps": "147.2", "per_stream": "209.09", "p95_ttft": "0.19s", "mem_or_kv": "21.0 GiB", "status": "PASS" },
+      { "conc": "c=7", "agg_tps": "409.2", "per_stream": "63.69", "p95_ttft": "0.66s", "mem_or_kv": "21.9 GiB", "status": "PASS" },
+      { "conc": "c=13", "agg_tps": "468.6", "per_stream": "41.05", "p95_ttft": "1.18s", "mem_or_kv": "22.3 GiB", "status": "PASS" },
+      { "conc": "c=15", "agg_tps": "499.8", "per_stream": "36.64", "p95_ttft": "1.35s", "mem_or_kv": "22.3 GiB", "status": "PASS" },
+      { "conc": "c=16", "agg_tps": "487.6", "per_stream": "34.87", "p95_ttft": "1.44s", "mem_or_kv": "22.3 GiB", "status": "MAX SLO ★" },
+      { "conc": "c=17", "agg_tps": "475.9", "per_stream": "32.28", "p95_ttft": "2.67s", "mem_or_kv": "22.3 GiB", "status": "CLIFF" },
+      { "conc": "c=64", "agg_tps": "501.9", "per_stream": "34.70", "p95_ttft": "7.47s", "mem_or_kv": "48ok/16x429", "status": "PEAK AGG" }
+    ],
+    "prefill_ladder": [
+      { "depth": "27K (512K)", "tok_s": "9,709 E2E", "note": "2.83s TTFT · 3/3 needles · 20.3 GiB VRAM" },
+      { "depth": "64K (512K)", "tok_s": "10,110 eng", "note": "9,885 wall · +17.8% vs Wave 1 (8,585)" },
+      { "depth": "64K (1M)", "tok_s": "10,736 eng", "note": "10,482 wall · 1M nvfp4 KV · +68.4% vs W1" },
+      { "depth": "80K (512K)", "tok_s": "9,319 E2E", "note": "8.73s TTFT · 3/3 needles · qwengine 12.0K" },
+      { "depth": "332K (24G)", "tok_s": "8,806 E2E", "note": "3/3 needles · 250.4 t/s dec · 23.0 GiB pk" }
+    ],
+    "solo_workloads": {
+      "JSON": { "val": "498.3", "sub": "668 GBNF" },
+      "CODE": { "val": "473.5", "sub": "719 d=2 P2" },
+      "AGENTIC": { "val": "309.3", "sub": "conv · 6/6 tool" },
+      "THINK": { "val": "453.8", "sub": "T=1.0 +24%" },
+      "PROSE": { "val": "296.9", "sub": "275 bench" }
+    },
+    "roofline": [
+      { "label": "GB203 GDDR7", "value": "896 GB/s", "sub": "14.3 GHz · 40 MiB L2 GDN" },
+      { "label": "HOST OVERHEAD", "value": "0.08% CPU", "sub": "C++20 96w · 0.00% Py main" },
+      { "label": "30-MIN SOAK", "value": "497.0 t/s", "sub": "133.8W · 77°C · 3.71 tok/J" }
+    ]
+  },
+  "intelligence_column": {
+    "title": "51-CHECK SUITE & 5-WAY MATRIX",
+    "subtitle": "Untouched NVFP4 · 0 Leaks · $0",
+    "pillars": [
+      { "name": "Code Execution (d=1)", "pct": 100.00, "tag": "8/8 PASS", "detail": "Live Python · 473.5 t/s (+45% vs qwengine)" },
+      { "name": "Multi-Step Math", "pct": 100.00, "tag": "10/10 PASS", "detail": "Exact arithmetic · qwengine 9/10" },
+      { "name": "Hard STEM & CS MCQ", "pct": 100.00, "tag": "12/12 PASS", "detail": "Raft, CUDA warp, NVFP4, KL, SVD" },
+      { "name": "OpenAI Tool Calling", "pct": 100.00, "tag": "6/6 PASS", "detail": "4 tools + 2 abstentions · qwengine 5/6" },
+      { "name": "Multi-Needle (27–332K)", "pct": 100.00, "tag": "9/9 EXACT", "detail": "27K + 80K + 332.7K inside 23.0 GiB VRAM" },
+      { "name": "Dynamic GPU Vision", "pct": 100.00, "tag": "0.370s · 0M", "detail": "0 MiB idle VRAM · borrows slots on-demand" },
+      { "name": "Strict JSON Torture", "pct": 100.00, "tag": "50/50 GBNF", "detail": "620–668 t/s @ 100% acc · 179ms p95 · 0 leaks" },
+      { "name": "Greedy Parity Oracle", "pct": 100.00, "tag": "8/8 EXACT", "detail": "Bit-identical to stock basalt v0.8.0" },
+      { "name": "Instruction Following", "pct": 87.50, "tag": "7/8 d=1", "detail": "50/51 total in 37.2s (-18% vs W1 45.5s)" }
+    ],
+    "voxel_race": {
+      "standard_8w": "Basalt W2 37.2s (50/51)",
+      "mega": "qwengine v2.1 42.0s (49/51)"
+    },
+    "modes": [
+      { "label": "512K INT8", "value": "518.3 t/s", "sub": "686 str · 3.6G free", "tone": "cyan" },
+      { "label": "1M NVFP4", "value": "507.5 t/s", "sub": "675 str · 10.7K pp", "tone": "purple" },
+      { "label": "16-SLOT", "value": "16 SLO ★", "sub": "502 pk · 22.3 GiB", "tone": "green" },
+      { "label": "d=2 / BEST4", "value": "723 t/s P2", "sub": "AST sandbox + SIM", "tone": "amber" }
+    ]
+  },
+  "engine_column": {
+    "title": "WAVE 2 KERNELS & SILICON",
+    "subtitle": "sm_120 · CUDA 13.2 · 0 Spills",
+    "kernel_wins": [
+      { "title": "COMPACT DFLASH2 + HEAD", "metric": "3.1× FASTER", "detail": "149 MiB NVFP4/Q8 draft + 49 MiB plain i8 head · 2.76→0.80ms · -980 MiB", "tone": "green" },
+      { "title": "40 MiB GDN L2 PINNING", "metric": "518.3 TOK/S", "detail": "cudaAccessPolicyWindow pins 30-layer GDN + L2::evict_first + 4+2+2 head", "tone": "cyan" },
+      { "title": "ZERO-GIL C++20 + SAM", "metric": "0.08% CPU", "detail": "96w P-core router + Dual-SAM (+3.1% tok/J) + startup graph pre-capture", "tone": "purple" },
+      { "title": "30-MIN THERMAL SOAK", "metric": "0.00 MiB DRIFT", "detail": "1,747 reqs / 894K toks @ 497.0 t/s · 133.8W · 1934 MHz · 77°C · 0 err", "tone": "amber" }
+    ],
+    "verification_gates": [
+      { "label": "SASS Audit (3,916 kernels, odd-UR safe)", "value": "0 LOCAL / 0 ODD-UR", "tone": "green" },
+      { "label": "compute-sanitizer memcheck (full 40L)", "value": "0 ERRORS (exit=0)", "tone": "green" },
+      { "label": "10K Chaotic Adversarial Torture Swarm", "value": "10,000 / 10,000", "tone": "green" },
+      { "label": "Unit & Property Tests (SIM/Best4/C++)", "value": "11 / 11 PASS", "tone": "green" },
+      { "label": "nsys Graph Replay (c=1..64, 0 stalls)", "value": "101 launches · 76µs", "tone": "cyan" },
+      { "label": "30-Min Soak VRAM & Dynamic Boost Floor", "value": "22.3 GiB · 173.7W+", "tone": "cyan" }
+    ],
+    "platform_note": "Mobile RTX 5090 (24 GB, 175W) hits 518.3 tok/s weighted (686 struct), 10.7K 64K prefill @ 1M ctx, c=16 MAX SLO, 10K/10K chaos, and 497 tok/s 30-min soak with 0.00 MiB VRAM drift.",
+    "bottom_badges": [
+      { "value": "518.3 t/s", "label": "686 STRUCT", "tone": "green" },
+      { "value": "16 SLO ★", "label": "502 PK AGG", "tone": "cyan" },
+      { "value": "497 t/s", "label": "30-MIN SOAK", "tone": "amber" },
+      { "value": "10K / 10K", "label": "0 5XX · 0 LEAK", "tone": "purple" }
+    ]
+  },
+  "footer": {
+    "left": "Live Dashboard: openllms.bonellisystems.com · Standard: github.com/bonellisystems/openllms-bench · Repo: github.com/bonellisystems/Qwen4-35B-A3B-RTX5090-24GB",
+    "right": "basalt-overlord @ Wave 2 Final (83d7602eb · RTX 5090 Laptop 24GB)"
+  }
+}

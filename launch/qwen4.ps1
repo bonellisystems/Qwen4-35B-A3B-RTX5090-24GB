@@ -22,7 +22,7 @@ param(
     [string]$Command = "start",
 
     [Alias("m")]
-    [ValidateSet("1slot", "4slots", "1m")]
+    [ValidateSet("1slot", "4slots", "16slots", "1m")]
     [string]$Mode = "1slot",
 
     [Alias("bg")]
@@ -55,6 +55,7 @@ $BasaltDir = Join-Path $Root "repos\basalt"
 $BasaltExe = Join-Path $BasaltDir "bin\basalt.exe"
 $VenvPython = Join-Path $BasaltDir ".venv\Scripts\python.exe"
 $RouterScript = Join-Path $Root "router\qwen4_router.py"
+$RouterCppExe = Join-Path $Root "router-cpp\qwen4_router_cpp.exe"
 $DreamScript = Join-Path $Root "dreaming\qwen4_dream.py"
 $LogFile = Join-Path $Root "launch\qwen4_server.log"
 $RouterLogFile = Join-Path $Root "launch\qwen4_router.log"
@@ -63,11 +64,13 @@ $CudaPath = if ($env:CUDA_PATH) { $env:CUDA_PATH } else { "C:\Program Files\NVID
 $CudaBinX64 = Join-Path $CudaPath "bin\x64"
 $CudaBin = Join-Path $CudaPath "bin"
 $env:PATH = "$CudaBinX64;$CudaBin;$env:PATH"
+if (-not $env:BASALT_SAM) { $env:BASALT_SAM = "1" }
 
 $ConfigMap = @{
-    "1slot"  = Join-Path $Root "configs\basalt_config.json"
-    "4slots" = Join-Path $Root "configs\basalt_config_4slots.json"
-    "1m"     = Join-Path $Root "configs\basalt_config_1m.json"
+    "1slot"   = Join-Path $Root "configs\basalt_config.json"
+    "4slots"  = Join-Path $Root "configs\basalt_config_4slots.json"
+    "16slots" = Join-Path $Root "configs\basalt_config_16slots.json"
+    "1m"      = Join-Path $Root "configs\basalt_config_1m.json"
 }
 
 $EffectiveHost = if ($BindHost) { $BindHost } elseif ($Lan) { "0.0.0.0" } else { "127.0.0.1" }
@@ -122,13 +125,20 @@ function Get-RouterStatus {
 }
 
 function Start-LoopRouter {
-    if ($NoRouter -or -not (Test-Path $RouterScript) -or -not (Test-Path $VenvPython)) { return $null }
+    if ($NoRouter) { return $null }
     $existingRouter = Get-RouterStatus
     if ($existingRouter) { return $null }
     $rErrLog = Join-Path $Root "launch\qwen4_router.err.log"
     Remove-Item $RouterLogFile, $rErrLog -ErrorAction SilentlyContinue
-    $rArgs = @($RouterScript, "--host", $EffectiveHost, "--port", "$RouterPort", "--backends", $BaseUrl)
-    $rProc = Start-Process -FilePath $VenvPython -ArgumentList $rArgs -WorkingDirectory $Root -RedirectStandardOutput $RouterLogFile -RedirectStandardError $rErrLog -WindowStyle Hidden -PassThru
+    if (Test-Path $RouterCppExe) {
+        $rArgs = @("--host", $EffectiveHost, "--port", "$RouterPort", "--backend", $BaseUrl, "--workers", "96", "--max-inflight", "48")
+        $rProc = Start-Process -FilePath $RouterCppExe -ArgumentList $rArgs -WorkingDirectory $Root -RedirectStandardOutput $RouterLogFile -RedirectStandardError $rErrLog -WindowStyle Hidden -PassThru
+    } elseif ((Test-Path $RouterScript) -and (Test-Path $VenvPython)) {
+        $rArgs = @($RouterScript, "--host", $EffectiveHost, "--port", "$RouterPort", "--backends", $BaseUrl)
+        $rProc = Start-Process -FilePath $VenvPython -ArgumentList $rArgs -WorkingDirectory $Root -RedirectStandardOutput $RouterLogFile -RedirectStandardError $rErrLog -WindowStyle Hidden -PassThru
+    } else {
+        return $null
+    }
     for ($i = 0; $i -lt 15; $i++) {
         if ($rProc.HasExited) { break }
         if (Get-RouterStatus) { break }

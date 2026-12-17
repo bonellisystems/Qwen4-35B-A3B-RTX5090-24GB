@@ -1,0 +1,36 @@
+{
+  "prompt_tokens": 332750,
+  "completion_tokens": 63,
+  "needles_hit": 3,
+  "needles_total": 3,
+  "hits": {
+    "ALPHA_NEEDLE": true,
+    "BETA_NEEDLE": true,
+    "GAMMA_NEEDLE": true
+  },
+  "ttft_s": 37.79,
+  "total_s": 38.04,
+  "prefill_tps": 8805.5,
+  "decode_tps": 250.4,
+  "peak_vram_mib": 23534,
+  "vram_total_mib": 24463,
+  "power_w": 122.53,
+  "sm_mhz": 1222,
+  "temp_c": 77,
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 332750,
+    "prompt_ms": 37359.6,
+    "prompt_per_token_ms": 0.112,
+    "prompt_per_second": 8906.7,
+    "predicted_n": 63,
+    "predicted_ms": 305.7,
+    "predicted_per_token_ms": 4.852,
+    "predicted_per_second": 206.1,
+    "decode_windows": 19,
+    "decode_window_tokens": 63,
+    "draft_n": 63,
+    "draft_n_accepted": 46
+  },
+  "response": "{\"ALPHA_NEEDLE\": \"ORBITAL-QUARTZ-77419\", \"BETA_NEEDLE\": \"COBALT-FERRET-58203\", \"GAMMA_NEEDLE\": \"VELVET-PRISM-91642\"}"
+}

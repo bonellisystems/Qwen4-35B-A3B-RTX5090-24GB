@@ -1,0 +1,6 @@
+qwengine-bench  gpu: NVIDIA GeForce RTX 5090 Laptop GPU  model: ./models\qwengine-nvfp4
+spec: auto  kv: k8v8  dense: fp8  ctx: 8192  prefill-chunk: 2048  vram: 20.25 GiB  reps: 2 (+1 warmup)
+
+test                     prefill tok/s        decode tok/s   mtp a/r   lkp a/r    ple-rows
+coding-turn1          1727.47 ± 16.33      888.88 ± 9.59      7.00      6.75        9568
+coding-turn2           5896.25 ± 1.24    469.42 ± 163.69      1.82      6.50       21088

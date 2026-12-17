@@ -26,3 +26,5 @@ __pycache__/
 .pytest_cache/
 *.log
 *.totals.json
+*.nsys-rep
+*.sqlite

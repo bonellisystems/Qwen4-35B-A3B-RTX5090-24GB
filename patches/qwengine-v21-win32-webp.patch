@@ -1,0 +1,41 @@
+diff --git a/src/text/image_processor.cpp b/src/text/image_processor.cpp
+index f85dd11..2c98cd7 100644
+--- a/src/text/image_processor.cpp
++++ b/src/text/image_processor.cpp
+@@ -12,7 +12,11 @@
+ #include <cmath>
+ #include <cstdint>
+ #include <cstring>
++#ifdef _WIN32
++#include <windows.h>
++#else
+ #include <dlfcn.h>
++#endif
+ #include <list>
+ #include <mutex>
+ #include <stdexcept>
+@@ -111,6 +115,16 @@ struct DecodedRgb {
+ bool try_decode_webp(const uint8_t* data, std::size_t size, DecodedRgb& out) {
+     using WebPDecodeRGBFn = uint8_t* (*)(const uint8_t*, std::size_t, int*, int*);
+     using WebPFreeFn      = void (*)(void*);
++#ifdef _WIN32
++    static HMODULE lib = []() -> HMODULE {
++        HMODULE h = LoadLibraryA("libwebp.dll");
++        if (!h) h = LoadLibraryA("webp.dll");
++        return h;
++    }();
++    if (!lib) return false;
++    static auto decode_rgb = reinterpret_cast<WebPDecodeRGBFn>(GetProcAddress(lib, "WebPDecodeRGB"));
++    static auto webp_free  = reinterpret_cast<WebPFreeFn>(GetProcAddress(lib, "WebPFree"));
++#else
+     static void* lib = []() -> void* {
+         void* h = dlopen("libwebp.so.7", RTLD_LAZY | RTLD_LOCAL);
+         if (!h) h = dlopen("libwebp.so", RTLD_LAZY | RTLD_LOCAL);
+@@ -119,6 +133,7 @@ bool try_decode_webp(const uint8_t* data, std::size_t size, DecodedRgb& out) {
+     if (!lib) return false;
+     static auto decode_rgb = reinterpret_cast<WebPDecodeRGBFn>(dlsym(lib, "WebPDecodeRGB"));
+     static auto webp_free  = reinterpret_cast<WebPFreeFn>(dlsym(lib, "WebPFree"));
++#endif
+     if (!decode_rgb || !webp_free) return false;
+     int w = 0, h = 0;
+     uint8_t* ptr = decode_rgb(data, size, &w, &h);

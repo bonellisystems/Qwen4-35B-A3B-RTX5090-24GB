@@ -1,0 +1,14 @@
+[
+  {
+    "name": "dijkstra",
+    "wall_s": 4.04,
+    "meta": {},
+    "content": "```python\nimport heapq\n\n\ndef shortest_path(n, edges, src, dst):\n    \"\"\"\n    Find the shortest path distance from src to dst in a weighted directed graph\n    using Dijkstra's algorithm.\n\n    Parameters\n    ----------\n    n : int\n        Number of nodes, labeled 0..n-1.\n    edges : list of (int, int, int | float)\n        Directed edges as (u, v, weight) with non-negative weight.\n    src : int\n        Source node.\n    dst : int\n        Destination node.\n\n    Returns\n    -------\n    int | float\n        Minimum distance from src to dst, or -1 if unreachable.\n    \"\"\"\n    # Build adjacency list\n    a"
+  },
+  {
+    "name": "math",
+    "wall_s": 3.96,
+    "meta": {},
+    "content": "### Reasoning\n\nTo find the remainder when $7^{2026}$ is divided by 100, we need to compute $7^{2026} \\pmod{100}$.\n\n**Step 1: Find the order of 7 modulo 100**\nWe look for the smallest positive integer $k$ such that $7^k \\equiv 1 \\pmod{100}$. Let's compute the first few powers of 7 modulo 100:\n*   $7^1 = 7$\n*   $7^2 = 49$\n*   $7^3 = 343 \\equiv 43 \\pmod{100}$\n*   $7^4 = 7 \\times 43 = 301 \\equiv 1 \\pmod{100}$\n\nSince $7^4 \\equiv 1 \\pmod{100}$, the order of 7 is 4. This means the powers of 7 modulo 100 repeat in a cycle of 4.\n\n**Step 2: Reduce the exponent**\nWe divide the exponent 2026 by the order "
+  }
+]

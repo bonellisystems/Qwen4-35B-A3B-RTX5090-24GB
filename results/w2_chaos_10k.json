@@ -1,0 +1,46 @@
+{
+  "total_clients": 10000,
+  "workers": 48,
+  "wall_s": 161.02,
+  "req_per_s": 62.1,
+  "counts": {
+    "total": 10000,
+    "ok_200": 2400,
+    "blocked_400_bad_json": 2600,
+    "blocked_400_spoof": 2800,
+    "blocked_413_oversize": 400,
+    "admit_429": 0,
+    "aborted_clients": 600,
+    "health_200": 1200,
+    "errors_5xx": 0,
+    "transport_err": 0,
+    "spoof_bypass": 0,
+    "cross_leaks": 0,
+    "echo_typos": 1,
+    "greedy_checks": 400,
+    "greedy_mismatches": 0
+  },
+  "leak_samples": [
+    {
+      "i": 1482,
+      "want": "C10K_1482_Z510",
+      "got": "The exact code you provided is:\n\n**C10K_1482_Z5"
+    }
+  ],
+  "greedy_bit_exact": true,
+  "zero_5xx": true,
+  "zero_leaks": true,
+  "zero_spoof_bypass": true,
+  "nvml_after": {
+    "ts": 1797486294.83,
+    "power_w": 129.74,
+    "enforced_w": 175.0,
+    "sm_mhz": 1845,
+    "mem_mhz": 14301,
+    "temp_c": 74,
+    "vram_used_mib": 22882,
+    "vram_total_mib": 24463,
+    "gpu_util_pct": 92,
+    "throttle_hex": "0x0000000000000004"
+  }
+}

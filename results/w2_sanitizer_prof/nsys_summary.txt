@@ -1,0 +1,314 @@
+Collecting data...
+Generating '~/AppData\Local\Temp\nsys-report-c3df.qdstrm'
+
+[1/7] [0%                          ] overlord_graph.nsys-rep
+[1/7] [0%                          ] overlord_graph.nsys-rep
+[1/7] [12%                         ] overlord_graph.nsys-rep
+[1/7] [10%                         ] overlord_graph.nsys-rep
+[1/7] [8%                          ] overlord_graph.nsys-rep
+[1/7] [=16%                        ] overlord_graph.nsys-rep
+[1/7] [=15%                        ] overlord_graph.nsys-rep
+[1/7] [=16%                        ] overlord_graph.nsys-rep
+[1/7] [=15%                        ] overlord_graph.nsys-rep
+[1/7] [11%                         ] overlord_graph.nsys-rep
+[1/7] [=16%                        ] overlord_graph.nsys-rep
+[1/7] [13%                         ] overlord_graph.nsys-rep
+[1/7] [10%                         ] overlord_graph.nsys-rep
+[1/7] [14%                         ] overlord_graph.nsys-rep
+[1/7] [11%                         ] overlord_graph.nsys-rep
+[1/7] [10%                         ] overlord_graph.nsys-rep
+[1/7] [12%                         ] overlord_graph.nsys-rep
+[1/7] [11%                         ] overlord_graph.nsys-rep
+[1/7] [12%                         ] overlord_graph.nsys-rep
+[1/7] [11%                         ] overlord_graph.nsys-rep
+[1/7] [10%                         ] overlord_graph.nsys-rep
+[1/7] [9%                          ] overlord_graph.nsys-rep
+[1/7] [8%                          ] overlord_graph.nsys-rep
+[1/7] [7%                          ] overlord_graph.nsys-rep
+[1/7] [6%                          ] overlord_graph.nsys-rep
+[1/7] [5%                          ] overlord_graph.nsys-rep
+[1/7] [5%                          ] overlord_graph.nsys-rep
+[1/7] [6%                          ] overlord_graph.nsys-rep
+[1/7] [7%                          ] overlord_graph.nsys-rep
+[1/7] [8%                          ] overlord_graph.nsys-rep
+[1/7] [9%                          ] overlord_graph.nsys-rep
+[1/7] [10%                         ] overlord_graph.nsys-rep
+[1/7] [11%                         ] overlord_graph.nsys-rep
+[1/7] [12%                         ] overlord_graph.nsys-rep
+[1/7] [13%                         ] overlord_graph.nsys-rep
+[1/7] [14%                         ] overlord_graph.nsys-rep
+[1/7] [=15%                        ] overlord_graph.nsys-rep
+[1/7] [=16%                        ] overlord_graph.nsys-rep
+[1/7] [=17%                        ] overlord_graph.nsys-rep
+[1/7] [==18%                       ] overlord_graph.nsys-rep
+[1/7] [==19%                       ] overlord_graph.nsys-rep
+[1/7] [==20%                       ] overlord_graph.nsys-rep
+[1/7] [==21%                       ] overlord_graph.nsys-rep
+[1/7] [===22%                      ] overlord_graph.nsys-rep
+[1/7] [===23%                      ] overlord_graph.nsys-rep
+[1/7] [===24%                      ] overlord_graph.nsys-rep
+[1/7] [====25%                     ] overlord_graph.nsys-rep
+[1/7] [====26%                     ] overlord_graph.nsys-rep
+[1/7] [====27%                     ] overlord_graph.nsys-rep
+[1/7] [====28%                     ] overlord_graph.nsys-rep
+[1/7] [=====29%                    ] overlord_graph.nsys-rep
+[1/7] [=====30%                    ] overlord_graph.nsys-rep
+[1/7] [=====31%                    ] overlord_graph.nsys-rep
+[1/7] [=====32%                    ] overlord_graph.nsys-rep
+[1/7] [======33%                   ] overlord_graph.nsys-rep
+[1/7] [======34%                   ] overlord_graph.nsys-rep
+[1/7] [======35%                   ] overlord_graph.nsys-rep
+[1/7] [=======36%                  ] overlord_graph.nsys-rep
+[1/7] [=======37%                  ] overlord_graph.nsys-rep
+[1/7] [=======38%                  ] overlord_graph.nsys-rep
+[1/7] [=======39%                  ] overlord_graph.nsys-rep
+[1/7] [========40%                 ] overlord_graph.nsys-rep
+[1/7] [========41%                 ] overlord_graph.nsys-rep
+[1/7] [========42%                 ] overlord_graph.nsys-rep
+[1/7] [=========43%                ] overlord_graph.nsys-rep
+[1/7] [=========44%                ] overlord_graph.nsys-rep
+[1/7] [=========45%                ] overlord_graph.nsys-rep
+[1/7] [=========46%                ] overlord_graph.nsys-rep
+[1/7] [==========47%               ] overlord_graph.nsys-rep
+[1/7] [==========48%               ] overlord_graph.nsys-rep
+[1/7] [==========49%               ] overlord_graph.nsys-rep
+[1/7] [===========50%              ] overlord_graph.nsys-rep
+[1/7] [===========51%              ] overlord_graph.nsys-rep
+[1/7] [===========52%              ] overlord_graph.nsys-rep
+[1/7] [===========53%              ] overlord_graph.nsys-rep
+[1/7] [============54%             ] overlord_graph.nsys-rep
+[1/7] [============55%             ] overlord_graph.nsys-rep
+[1/7] [============56%             ] overlord_graph.nsys-rep
+[1/7] [============57%             ] overlord_graph.nsys-rep
+[1/7] [=============58%            ] overlord_graph.nsys-rep
+[1/7] [=============59%            ] overlord_graph.nsys-rep
+[1/7] [=============60%            ] overlord_graph.nsys-rep
+[1/7] [==============61%           ] overlord_graph.nsys-rep
+[1/7] [==============62%           ] overlord_graph.nsys-rep
+[1/7] [==============63%           ] overlord_graph.nsys-rep
+[1/7] [==============64%           ] overlord_graph.nsys-rep
+[1/7] [===============65%          ] overlord_graph.nsys-rep
+[1/7] [===============66%          ] overlord_graph.nsys-rep
+[1/7] [===============67%          ] overlord_graph.nsys-rep
+[1/7] [================68%         ] overlord_graph.nsys-rep
+[1/7] [================69%         ] overlord_graph.nsys-rep
+[1/7] [================70%         ] overlord_graph.nsys-rep
+[1/7] [================71%         ] overlord_graph.nsys-rep
+[1/7] [=================72%        ] overlord_graph.nsys-rep
+[1/7] [=================73%        ] overlord_graph.nsys-rep
+[1/7] [=================74%        ] overlord_graph.nsys-rep
+[1/7] [==================75%       ] overlord_graph.nsys-rep
+[1/7] [==================76%       ] overlord_graph.nsys-rep
+[1/7] [==================77%       ] overlord_graph.nsys-rep
+[1/7] [==================78%       ] overlord_graph.nsys-rep
+[1/7] [===================79%      ] overlord_graph.nsys-rep
+[1/7] [===================80%      ] overlord_graph.nsys-rep
+[1/7] [===================81%      ] overlord_graph.nsys-rep
+[1/7] [===================82%      ] overlord_graph.nsys-rep
+[1/7] [====================83%     ] overlord_graph.nsys-rep
+[1/7] [====================84%     ] overlord_graph.nsys-rep
+[1/7] [====================85%     ] overlord_graph.nsys-rep
+[1/7] [=====================86%    ] overlord_graph.nsys-rep
+[1/7] [=====================87%    ] overlord_graph.nsys-rep
+[1/7] [=====================88%    ] overlord_graph.nsys-rep
+[1/7] [=====================89%    ] overlord_graph.nsys-rep
+[1/7] [======================90%   ] overlord_graph.nsys-rep
+[1/7] [======================91%   ] overlord_graph.nsys-rep
+[1/7] [======================92%   ] overlord_graph.nsys-rep
+[1/7] [=======================93%  ] overlord_graph.nsys-rep
+[1/7] [=======================94%  ] overlord_graph.nsys-rep
+[1/7] [=======================95%  ] overlord_graph.nsys-rep
+[1/7] [=======================96%  ] overlord_graph.nsys-rep
+[1/7] [========================97% ] overlord_graph.nsys-rep
+[1/7] [========================100%] overlord_graph.nsys-rep
+[1/7] [========================100%] overlord_graph.nsys-rep
+
+[2/7] [0%                          ] overlord_graph.sqlite
+[2/7] [1%                          ] overlord_graph.sqlite
+[2/7] [2%                          ] overlord_graph.sqlite
+[2/7] [3%                          ] overlord_graph.sqlite
+[2/7] [4%                          ] overlord_graph.sqlite
+[2/7] [5%                          ] overlord_graph.sqlite
+[2/7] [6%                          ] overlord_graph.sqlite
+[2/7] [7%                          ] overlord_graph.sqlite
+[2/7] [8%                          ] overlord_graph.sqlite
+[2/7] [9%                          ] overlord_graph.sqlite
+[2/7] [10%                         ] overlord_graph.sqlite
+[2/7] [11%                         ] overlord_graph.sqlite
+[2/7] [12%                         ] overlord_graph.sqlite
+[2/7] [13%                         ] overlord_graph.sqlite
+[2/7] [14%                         ] overlord_graph.sqlite
+[2/7] [=15%                        ] overlord_graph.sqlite
+[2/7] [=16%                        ] overlord_graph.sqlite
+[2/7] [=17%                        ] overlord_graph.sqlite
+[2/7] [==18%                       ] overlord_graph.sqlite
+[2/7] [==19%                       ] overlord_graph.sqlite
+[2/7] [==20%                       ] overlord_graph.sqlite
+[2/7] [==21%                       ] overlord_graph.sqlite
+[2/7] [===22%                      ] overlord_graph.sqlite
+[2/7] [===23%                      ] overlord_graph.sqlite
+[2/7] [===24%                      ] overlord_graph.sqlite
+[2/7] [====25%                     ] overlord_graph.sqlite
+[2/7] [====26%                     ] overlord_graph.sqlite
+[2/7] [====27%                     ] overlord_graph.sqlite
+[2/7] [====28%                     ] overlord_graph.sqlite
+[2/7] [=====29%                    ] overlord_graph.sqlite
+[2/7] [=====30%                    ] overlord_graph.sqlite
+[2/7] [=====31%                    ] overlord_graph.sqlite
+[2/7] [=====32%                    ] overlord_graph.sqlite
+[2/7] [======33%                   ] overlord_graph.sqlite
+[2/7] [======34%                   ] overlord_graph.sqlite
+[2/7] [======35%                   ] overlord_graph.sqlite
+[2/7] [=======36%                  ] overlord_graph.sqlite
+[2/7] [=======37%                  ] overlord_graph.sqlite
+[2/7] [=======38%                  ] overlord_graph.sqlite
+[2/7] [=======39%                  ] overlord_graph.sqlite
+[2/7] [========40%                 ] overlord_graph.sqlite
+[2/7] [========41%                 ] overlord_graph.sqlite
+[2/7] [========42%                 ] overlord_graph.sqlite
+[2/7] [=========43%                ] overlord_graph.sqlite
+[2/7] [=========44%                ] overlord_graph.sqlite
+[2/7] [=========45%                ] overlord_graph.sqlite
+[2/7] [=========46%                ] overlord_graph.sqlite
+[2/7] [==========47%               ] overlord_graph.sqlite
+[2/7] [==========48%               ] overlord_graph.sqlite
+[2/7] [==========49%               ] overlord_graph.sqlite
+[2/7] [===========50%              ] overlord_graph.sqlite
+[2/7] [===========51%              ] overlord_graph.sqlite
+[2/7] [===========52%              ] overlord_graph.sqlite
+[2/7] [===========53%              ] overlord_graph.sqlite
+[2/7] [============54%             ] overlord_graph.sqlite
+[2/7] [============55%             ] overlord_graph.sqlite
+[2/7] [============56%             ] overlord_graph.sqlite
+[2/7] [============57%             ] overlord_graph.sqlite
+[2/7] [=============58%            ] overlord_graph.sqlite
+[2/7] [=============59%            ] overlord_graph.sqlite
+[2/7] [=============60%            ] overlord_graph.sqlite
+[2/7] [==============61%           ] overlord_graph.sqlite
+[2/7] [==============62%           ] overlord_graph.sqlite
+[2/7] [==============63%           ] overlord_graph.sqlite
+[2/7] [==============64%           ] overlord_graph.sqlite
+[2/7] [===============65%          ] overlord_graph.sqlite
+[2/7] [===============66%          ] overlord_graph.sqlite
+[2/7] [===============67%          ] overlord_graph.sqlite
+[2/7] [================68%         ] overlord_graph.sqlite
+[2/7] [================69%         ] overlord_graph.sqlite
+[2/7] [================70%         ] overlord_graph.sqlite
+[2/7] [================71%         ] overlord_graph.sqlite
+[2/7] [=================72%        ] overlord_graph.sqlite
+[2/7] [=================73%        ] overlord_graph.sqlite
+[2/7] [=================74%        ] overlord_graph.sqlite
+[2/7] [==================75%       ] overlord_graph.sqlite
+[2/7] [==================76%       ] overlord_graph.sqlite
+[2/7] [==================77%       ] overlord_graph.sqlite
+[2/7] [==================78%       ] overlord_graph.sqlite
+[2/7] [===================79%      ] overlord_graph.sqlite
+[2/7] [===================80%      ] overlord_graph.sqlite
+[2/7] [===================81%      ] overlord_graph.sqlite
+[2/7] [===================82%      ] overlord_graph.sqlite
+[2/7] [====================83%     ] overlord_graph.sqlite
+[2/7] [====================84%     ] overlord_graph.sqlite
+[2/7] [====================85%     ] overlord_graph.sqlite
+[2/7] [=====================86%    ] overlord_graph.sqlite
+[2/7] [=====================87%    ] overlord_graph.sqlite
+[2/7] [=====================88%    ] overlord_graph.sqlite
+[2/7] [=====================89%    ] overlord_graph.sqlite
+[2/7] [======================90%   ] overlord_graph.sqlite
+[2/7] [======================91%   ] overlord_graph.sqlite
+[2/7] [======================92%   ] overlord_graph.sqlite
+[2/7] [=======================93%  ] overlord_graph.sqlite
+[2/7] [=======================94%  ] overlord_graph.sqlite
+[2/7] [=======================95%  ] overlord_graph.sqlite
+[2/7] [=======================96%  ] overlord_graph.sqlite
+[2/7] [========================97% ] overlord_graph.sqlite
+[2/7] [========================98% ] overlord_graph.sqlite
+[2/7] [========================99% ] overlord_graph.sqlite
+[2/7] [========================100%] overlord_graph.sqlite
+[2/7] [========================100%] overlord_graph.sqlite
+SKIPPED: ./results\w2_sanitizer_prof\overlord_graph.sqlite does not contain NV Tools Extension (NVTX) data.
+[3/7] Executing 'nvtx_sum' stats report
+[4/7] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)     Med (ns)    Min (ns)   Max (ns)   StdDev (ns)                   Name                  
+ --------  ---------------  ---------  -----------  -----------  ---------  ---------  -----------  ---------------------------------------
+     12.9        424194263          1  424194263.0  424194263.0  424194263  424194263          0.0  cuMemSetAccess                         
+     12.1        397139287         36   11031646.9    5700030.5     423891   50353321   13428452.0  cuLibraryLoadData                      
+     11.6        383782531        324    1184514.0        535.5        338    7813997    2554459.4  cudaStreamSynchronize                  
+     10.5        347349619      11498      30209.6        913.0        365   25648767     754683.6  cudaEventSynchronize                   
+     10.1        331601051          1  331601051.0  331601051.0  331601051  331601051          0.0  cuMemUnmap                             
+      9.9        325817536      12162      26789.8      19840.5       2625    2564348      52195.6  cudaMemcpyAsync                        
+      8.4        276575890         26   10637534.2       6711.0        437  273138905   53541349.8  cudaDeviceSynchronize                  
+      5.8        190060774        118    1610684.5      21249.0       2113   59909287    6518914.2  cudaHostAlloc                          
+      5.1        168079887      12848      13082.2       1565.0        209   10188545     177670.7  cudaEventRecord                        
+      2.3         75580631         98     771230.9     183788.0       2401   22832588    2748967.8  cudaFreeHost                           
+      2.3         75462733        155     486856.3       1893.0        852   61924998    4982180.5  cudaFree                               
+      1.7         56349377        135     417402.8     147163.0       3829   15909884    1433512.4  cudaMemcpy                             
+      1.3         43764574       4785       9146.2       3102.0        314    5116710     118753.6  cudaLaunchKernel                       
+      1.3         43736880          2   21868440.0   21868440.0   20934944   22801936    1320162.7  cudaMemcpyToSymbol                     
+      1.1         36505165        187     195214.8       3637.0       1192   17206327    1375961.3  cudaMalloc                             
+      0.9         29593444         39     758806.3     533858.0      29832    2990430     824095.0  cuLibraryUnload                        
+      0.9         28725303          1   28725303.0   28725303.0   28725303   28725303          0.0  cudaMallocHost                         
+      0.6         18372736          7    2624676.6    2883979.0      54337    3622099    1169370.6  cudaGraphInstantiateWithFlags_v11040   
+      0.4         12166286        101     120458.3      75906.0      12258     455569     102941.6  cudaGraphLaunch_v10000                 
+      0.3          8699968        344      25290.6        159.0         90    3776006     285305.5  cuKernelGetFunction                    
+      0.1          4647574          7     663939.1     673669.0       9347    1287642     369885.0  cudaGraphExecDestroy_v10000            
+      0.1          3915002          1    3915002.0    3915002.0    3915002    3915002          0.0  cuMemAddressReserve                    
+      0.1          2358642       2178       1082.9        603.0        366     317021       8069.6  cudaLaunchKernelExC_v11060             
+      0.1          2204902        344       6409.6       3693.0       2797     113362       9684.6  cuLaunchKernel                         
+      0.0          1436760          6     239460.0     245097.5     210853     252098      15572.9  cudaGraphUpload_v10000                 
+      0.0          1112327        513       2168.3        108.0         76      64475       5562.4  cudaMemsetAsync                        
+      0.0           929365          7     132766.4     151208.0       2256     172342      58189.1  cudaGraphDestroy_v10000                
+      0.0           592145       1258        470.7        321.0        255       6063        478.2  cudaStreamWaitEvent                    
+      0.0           522866         24      21786.1      15797.5       3457      80548      18446.4  cudaMemset                             
+      0.0           444409       4783         92.9         73.0         56      12686        193.3  cuKernelGetName                        
+      0.0           352318        874        403.1        220.0        177      15644        989.8  cudaEventCreateWithFlags               
+      0.0           335256          7      47893.7      57151.0       1402      68911      24480.4  cudaStreamEndCapture_v10000            
+      0.0           314008        114       2754.5       1561.0        246      20841       3234.0  cuLibraryGetKernel                     
+      0.0           274528          1     274528.0     274528.0     274528     274528          0.0  cuMemAddressFree                       
+      0.0           257827        882        292.3        250.0        149       5174        327.0  cudaEventDestroy                       
+      0.0           253971         50       5079.4       4520.0       2661      11717       1987.4  cudaEventQuery                         
+      0.0           169417          7      24202.4      29143.0       4390      49326      18779.1  cudaStreamBeginCapture_v10000          
+      0.0           158634          6      26439.0       2127.5        726     135149      53665.3  cudaStreamCreateWithPriority           
+      0.0           122135         10      12213.5       3507.5       2774      71345      21526.8  cudaMemset2DAsync                      
+      0.0           107357         22       4879.9       1093.0        588      23695       6190.6  cudaStreamCreateWithFlags              
+      0.0            86786        664        130.7        101.0         81       3056        181.5  cuTensorMapEncodeTiled                 
+      0.0            76237          6      12706.2      15018.5       1969      23804       8832.7  cudaMemGetInfo                         
+      0.0            72410        507        142.8        102.0         71       1862        139.6  cuGetProcAddress_v2                    
+      0.0            71312         27       2641.2        909.0        496      17961       3843.1  cudaStreamDestroy                      
+      0.0            33934          9       3770.4        756.0        431      24035       7711.0  cudaEventCreate                        
+      0.0            32496          1      32496.0      32496.0      32496      32496          0.0  cuMemCreate                            
+      0.0            17469          1      17469.0      17469.0      17469      17469          0.0  cuCtxSynchronize                       
+      0.0            13099          1      13099.0      13099.0      13099      13099          0.0  cudaInitDevice_v12000                  
+      0.0            10813         16        675.8        409.0        233       2128        583.3  cudaGetDriverEntryPointByVersion_v12050
+      0.0             8839          2       4419.5       4419.5        398       8441       5687.3  cuModuleGetLoadingMode                 
+      0.0             8531          1       8531.0       8531.0       8531       8531          0.0  cudaOccupancyMaxActiveClusters_v11070  
+      0.0             6081          1       6081.0       6081.0       6081       6081          0.0  cudaStreamSetAttribute_v11000          
+      0.0             5028          1       5028.0       5028.0       5028       5028          0.0  cuMemMap                               
+      0.0             4371          3       1457.0       1007.0        231       3133       1502.4  cuInit                                 
+      0.0             3216          2       1608.0       1608.0        806       2410       1134.2  cuMemGetAllocationGranularity          
+[libprotobuf ERROR C:\dvs\p4\build\sw\devtools\Agora\Rel\CUDA13.2\Imports\Source\ProtoBuf\protobuf-3_21_1\src\google\protobuf\wire_format_lite.cc:618] String field 'Agent.StatsReportExecutionInfo.output' contains invalid UTF-8 data when parsing a protocol buffer. Use the 'bytes' type if you intend to send raw bytes. 
+      0.0             2821          2       1410.5       1410.5        184       2637       1734.5  cuGetProcAddress                       
+      0.0             1735          3        578.3        573.0        450        712        131.1  cudaGetDeviceProperties_v12000         
+      0.0              650          2        325.0        325.0        305        345         28.3  cuDeviceGetLuid                        
+      0.0              204          1        204.0        204.0        204        204          0.0  cuMemRelease                           
+
+[5/7] Executing 'cuda_gpu_kern_sum' stats report
+[6/7] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  --------  --------  --------  --------  -----------  ----------------------------
+     95.2        872952650  11878   73493.2   46784.0       256   5399276     364443.2  [CUDA memcpy Host-to-Device]
+      4.5         41412601    199  208103.5     608.0       224  20527180    2050683.7  [CUDA memset]               
+      0.3          2791780    421    6631.3    1408.0       896     79681      13623.7  [CUDA memcpy Device-to-Host]
+
+[7/7] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)   StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  ---------  -----------  ----------------------------
+  38475.341  11878     3.239     1.769     0.000    268.435       19.717  [CUDA memcpy Host-to-Device]
+  36648.149    199   184.162     0.525     0.000  18122.019     1811.987  [CUDA memset]               
+     57.292    421     0.136     0.008     0.000      1.769        0.313  [CUDA memcpy Device-to-Host]
+
+Generated:
+	./results\w2_sanitizer_prof\overlord_graph.nsys-rep
+	./results\w2_sanitizer_prof\overlord_graph.sqlite

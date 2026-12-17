@@ -1,0 +1,57 @@
+{
+  "url": "http://127.0.0.1:8090",
+  "model": "qwen4-35b-a3b",
+  "prompts": 8,
+  "outputs": [
+    {
+      "idx": 0,
+      "prompt": "Write a Python function `is_prime(n)` and return only the code.",
+      "content": "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n < 4:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n```",
+      "ms": 22252.1
+    },
+    {
+      "idx": 1,
+      "prompt": "Compute 137 * 293 + 19. Give only the integer.",
+      "content": "40150",
+      "ms": 112.7
+    },
+    {
+      "idx": 2,
+      "prompt": "Output a valid JSON object with keys `name` ('blackwell'), `l2_mb` (64), `vram_gb` (24).",
+      "content": "```json\n{\n  \"name\": \"blackwell\",\n  \"l2_mb\": 64,\n  \"vram_gb\": 24\n}\n```",
+      "ms": 173.2
+    },
+    {
+      "idx": 3,
+      "prompt": "Explain in exactly 2 sentences why L2 cache persistence helps MoE decoding.",
+      "content": "MoE decoding activates only a sparse subset of experts per token, so the relevant expert weights are small enough to remain resident in L2 cache across consecutive tokens rather than being repeatedly fetched from DRAM. This persistence eliminates costly memory round-trips for expert parameters, reducing latency per token and improving throughput during the memory-bandwidth-bound decoding phase.",
+      "ms": 375.2
+    },
+    {
+      "idx": 4,
+      "prompt": "Solve for x: 7x - 15 = 34. Output only x=<value>.",
+      "content": "x=7",
+      "ms": 112.9
+    },
+    {
+      "idx": 5,
+      "prompt": "List the first 8 Fibonacci numbers starting at 0, comma-separated.",
+      "content": "0, 1, 1, 2, 3, 5, 8, 13",
+      "ms": 123.7
+    },
+    {
+      "idx": 6,
+      "prompt": "Write a 1-line SQL query selecting top 5 users by score descending from table `scores`.",
+      "content": "```sql\nSELECT * FROM scores ORDER BY score DESC LIMIT 5;\n```\n\nThis query:\n\n- **`SELECT *`** \u2014 selects all columns from the table\n- **`FROM scores`** \u2014 specifies the table\n- **`ORDER BY score DESC`** \u2014 sorts results by `score` in descending order (highest first)\n- **`LIMIT 5`** \u2014 returns only the top 5 rows\n\n> **Note:** If you're using **SQL Server**, replace `LIMIT 5` with `SELECT TOP 5 * FROM scores ORDER BY score DESC;`.",
+      "ms": 379.2
+    },
+    {
+      "idx": 7,
+      "prompt": "What is the SHA-256 bit width? Answer with one number.",
+      "content": "**256**",
+      "ms": 101.1
+    }
+  ],
+  "greedy_bit_exact": true,
+  "mismatches": []
+}

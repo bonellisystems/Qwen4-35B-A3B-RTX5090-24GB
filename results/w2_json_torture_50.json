@@ -1,0 +1,9 @@
+{
+  "total": 50,
+  "passed": 50,
+  "validity_pct": 100.0,
+  "tag_leaks": 0,
+  "p50_ms": 169.1,
+  "p95_ms": 179.33,
+  "errors": []
+}

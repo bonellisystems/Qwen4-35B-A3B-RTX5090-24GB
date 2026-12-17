@@ -23,6 +23,7 @@ import hashlib
 import http.client
 import json
 import os
+import sys
 import threading
 import time
 import urllib.error
@@ -32,9 +33,56 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from best_of_n import run_best_of_n_tournament
+from context_compaction import StickySimCompactor
+
 BASE_MODEL_NAME = os.environ.get("QWEN4_MODEL_ALIAS", "qwen4-35b-a3b")
 LOOP_MODEL_NAME = f"{BASE_MODEL_NAME}-loop"
+BEST4_MODEL_NAME = f"{BASE_MODEL_NAME}-best4"
+R5_MODEL_NAME = f"{BASE_MODEL_NAME}-r5"
 BACKEND_MODEL_NAME = os.environ.get("QWEN4_BACKEND_MODEL", "qwen4-35b-a3b")
+
+SPOOF_TOKENS = ("<|im_start|>", "<|im_end|>", "<|endoftext|>", "<|tool_call|>", "<|/tool_call|>")
+
+
+def sanitize_special_tokens(payload: dict[str, Any]) -> int:
+    """Strip forged chat-template control tokens from untrusted user/tool content."""
+    stripped = 0
+    msgs = payload.get("messages")
+    if not isinstance(msgs, list):
+        return 0
+    for m in msgs:
+        if not isinstance(m, dict) or m.get("role") == "system":
+            continue
+        c = m.get("content")
+        if isinstance(c, str):
+            new_c = c
+            for tok in SPOOF_TOKENS:
+                if tok in new_c:
+                    stripped += new_c.count(tok)
+                    new_c = new_c.replace(tok, "")
+            m["content"] = new_c
+        elif isinstance(c, list):
+            for p in c:
+                if isinstance(p, dict) and isinstance(p.get("text"), str):
+                    new_t = p["text"]
+                    for tok in SPOOF_TOKENS:
+                        if tok in new_t:
+                            stripped += new_t.count(tok)
+                            new_t = new_t.replace(tok, "")
+                    p["text"] = new_t
+    return stripped
+
+
+def tournament_mode(payload: dict[str, Any]) -> tuple[int, bool]:
+    """Return (n_candidates, refine_top) when -best4 or -r5 is requested, else (0, False)."""
+    model = str(payload.get("model", ""))
+    if model.endswith("-r5") or model == R5_MODEL_NAME:
+        return 4, True
+    if model.endswith("-best4") or model == BEST4_MODEL_NAME:
+        return 4, False
+    return 0, False
 
 LOOP_VERIFY_SYSTEM = (
     "You are running Pass 2 (Recurrent Self-Verification) of a two-pass inference loop. "
@@ -151,11 +199,18 @@ class Qwen4Router:
         self.dream_state_dir = dream_state_dir
         self.dream_hints: dict[str, Any] = {}
         self.prefix_pins: dict[str, int] = {}
+        self.sim_compactor = StickySimCompactor(
+            high_watermark_tokens=int(os.environ.get("QWEN4_SIM_HIGH_TOK", "120000")),
+            low_watermark_tokens=int(os.environ.get("QWEN4_SIM_LOW_TOK", "64000")),
+        )
         self.stats = {
             "d1_requests": 0,
             "d2_loop_requests": 0,
             "d2_revisions": 0,
             "d2_short_circuits": 0,
+            "tournament_requests": 0,
+            "sim_compactions": 0,
+            "spoof_tokens_stripped": 0,
             "anthropic_requests": 0,
             "dream_reloads": 0,
             "started_at": time.time(),
@@ -427,6 +482,8 @@ def make_handler(router: Qwen4Router):
                     "data": [
                         {"id": BASE_MODEL_NAME, "object": "model", "created": now, "owned_by": "bonellisystems", "loop_depth": 1},
                         {"id": LOOP_MODEL_NAME, "object": "model", "created": now, "owned_by": "bonellisystems", "loop_depth": 2},
+                        {"id": BEST4_MODEL_NAME, "object": "model", "created": now, "owned_by": "bonellisystems", "tournament": "best4"},
+                        {"id": R5_MODEL_NAME, "object": "model", "created": now, "owned_by": "bonellisystems", "tournament": "r5"},
                     ],
                 })
                 return
@@ -438,8 +495,11 @@ def make_handler(router: Qwen4Router):
                 self._send_json(200, {
                     "model": BASE_MODEL_NAME,
                     "loop_alias": LOOP_MODEL_NAME,
+                    "best4_alias": BEST4_MODEL_NAME,
+                    "r5_alias": R5_MODEL_NAME,
                     "backends": health,
                     "stats": st,
+                    "sim_compaction": router.sim_compactor.stats(),
                     "dreaming_hints": hints,
                 })
                 return
@@ -503,18 +563,57 @@ def make_handler(router: Qwen4Router):
 
             try:
                 payload = json.loads(raw_body.decode("utf-8"))
+                if not isinstance(payload, dict):
+                    raise ValueError("JSON body must be an object")
             except Exception as exc:
                 self._send_json(400, {"error": f"invalid JSON: {exc}"})
                 return
 
+            stripped = sanitize_special_tokens(payload)
+            if stripped:
+                with router.lock:
+                    router.stats["spoof_tokens_stripped"] += stripped
+
+            sim_info = None
+            if self.path == "/v1/chat/completions" and isinstance(payload.get("messages"), list):
+                sim_hdr = self.headers.get("X-Qwen4-Sim-Compact") or self.headers.get("x-qwen4-sim-compact")
+                if payload.get("sim_compact") or sim_hdr == "1" or estimate_prompt_chars(payload) > 420_000:
+                    skey = payload.get("session_id") or self.headers.get("X-Qwen4-Session-Id")
+                    new_msgs, sim_info = router.sim_compactor.compact(payload["messages"], session_key=skey)
+                    payload["messages"] = new_msgs
+                    if sim_info.get("compacted"):
+                        with router.lock:
+                            router.stats["sim_compactions"] += 1
+
             prefix_key = extract_prefix_key(payload)
             prefix_hash = hashlib.blake2b(prefix_key.encode("utf-8", "ignore"), digest_size=8).hexdigest()
+            t_n, t_refine = tournament_mode(payload) if self.path == "/v1/chat/completions" else (0, False)
             loop_depth = is_loop_requested(payload, self.headers) if self.path == "/v1/chat/completions" else 1
             stream = bool(payload.get("stream", False))
             backend = router.select_backend(prefix_key)
             t0 = time.perf_counter()
             ok = False
             try:
+                if t_n > 0:
+                    with router.lock:
+                        router.stats["tournament_requests"] += 1
+
+                    def _call_one(req_body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+                        st_code, raw_b, _ = _post_json(
+                            f"{backend.url}/v1/chat/completions", _normalize_backend_body(req_body)
+                        )
+                        try:
+                            return st_code, json.loads(raw_b.decode("utf-8", "replace"))
+                        except Exception:
+                            return st_code, {"error": raw_b.decode("utf-8", "replace")}
+
+                    code, resp_obj = run_best_of_n_tournament(payload, _call_one, n_candidates=t_n, refine_top=t_refine)
+                    if sim_info is not None and isinstance(resp_obj, dict):
+                        resp_obj["x_qwen4_sim"] = sim_info
+                    ok = code == 200
+                    self._send_json(code, resp_obj)
+                    return
+
                 if loop_depth >= 2:
                     with router.lock:
                         router.stats["d2_loop_requests"] += 1
