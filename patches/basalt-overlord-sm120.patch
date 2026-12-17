@@ -1,3 +1,25 @@
+diff --git a/include/basalt/core/model_file.hpp b/include/basalt/core/model_file.hpp
+index 43f642a51..3e24546ae 100644
+--- a/include/basalt/core/model_file.hpp
++++ b/include/basalt/core/model_file.hpp
+@@ -177,10 +177,17 @@ struct HcFp8Copy {
+     std::string path;
+     uint32_t rows = 0, cols = 0;
+     uint64_t codes = 0, scales = 0;
++    std::vector<uint8_t> mem_codes;    ///< optional in-memory E4M3FN codes [rows][cols] (synthesized from BF16 dense)
++    std::vector<uint16_t> mem_scales;  ///< optional in-memory BF16 row scales [rows]
+ };
+ /// Reads meta.hc_fp8 of `mf` into the process-wide table (empty when the pack has no section); false on a malformed
+ /// record.
+ bool hc_fp8_read(const ModelFile& mf, std::string& err);
++/// Synthesizes hc_fp8 entries on-the-fly from BF16 hyper-connection matrices in `srcs.dense` / `srcs.mtp_dense`
++/// when a 2048-wide A3B pack does not carry a prebuilt hc_fp8 section. Matches NInfer fp8_row_quantize bit-for-bit.
++bool hc_fp8_synth_from_dense(const ModelSources& srcs, std::string& err);
++/// Releases host-side synthesized buffers after GPU upload (metadata remains so hc_fp8_loaded() stays true).
++void hc_fp8_release_host();
+ /// The copy of `name` when its shape is rows x cols, else nullptr.
+ const HcFp8Copy* hc_fp8_find(const std::string& name, int rows, int cols);
+ /// Whether the table holds any copy.
 diff --git a/include/basalt/core/sam_drafter.hpp b/include/basalt/core/sam_drafter.hpp
 new file mode 100644
 index 000000000..67a5fc5eb
@@ -586,6 +608,29 @@ index 000000000..67a5fc5eb
 +
 +}  // namespace basalt::core
 \ No newline at end of file
+diff --git a/include/basalt/kernels/fp8_tma/common.cuh b/include/basalt/kernels/fp8_tma/common.cuh
+index 2c7e4125e..a160c8782 100644
+--- a/include/basalt/kernels/fp8_tma/common.cuh
++++ b/include/basalt/kernels/fp8_tma/common.cuh
+@@ -219,6 +219,18 @@ __device__ __forceinline__ void tma_load_2d(void* destination, const CUtensorMap
+                  : "memory");
+ }
+ 
++// Streaming variant for cold weights: tags the 2D TMA fill L2::evict_first so 64 MiB L2 stays hot for activations/state.
++__device__ __forceinline__ void tma_load_2d_evict_first(void* destination, const CUtensorMap* map, int c0, int c1,
++                                                        std::uint64_t* barrier) {
++    std::uint64_t pol = 0;
++    asm volatile("createpolicy.fractional.L2::evict_first.b64 %0, 1.0;" : "=l"(pol));
++    asm volatile("cp.async.bulk.tensor.2d.shared::cta.global.tile.mbarrier::complete_tx::bytes.L2::cache_hint "
++                 "[%0], [%1, {%2, %3}], [%4], %5;"
++                 :
++                 : "r"(smem_addr(destination)), "l"(map), "r"(c0), "r"(c1), "r"(smem_addr(barrier)), "l"(pol)
++                 : "memory");
++}
++
+ // ---- reductions ---------------------------------------------------------------------------------------------------
+ 
+ inline constexpr int kWarpSize = 32;
 diff --git a/include/basalt/kernels/head_topk.hpp b/include/basalt/kernels/head_topk.hpp
 index 8118d4892..02011dc67 100644
 --- a/include/basalt/kernels/head_topk.hpp
@@ -728,6 +773,22 @@ index 4ddf8b447..e8098e80e 100644
      int64_t rows() const { return n_rows_; }
  
  private:
+diff --git a/include/basalt/models/qwen4exp/decode/layout.hpp b/include/basalt/models/qwen4exp/decode/layout.hpp
+index 7fdbedd3a..830c29c58 100644
+--- a/include/basalt/models/qwen4exp/decode/layout.hpp
++++ b/include/basalt/models/qwen4exp/decode/layout.hpp
+@@ -51,8 +51,9 @@ struct ModelGeometry {
+     int64_t hc = 4;
+     int64_t hc_lr = 320;
+     /// The forms the pack's weights are in (from its sections, not its metadata): the prompt path's readers follow them.
+-    bool native_dense = false;   ///< the dense projections are native GGUF blocks (no int8 copy)
+-    bool hc_bf16 = false;        ///< the hyper-connection matrices are BF16 (no int8 or FP8 copy)
++    bool native_dense = false;        ///< the dense projections are native GGUF blocks (no int8 copy)
++    bool native_dense_dual = false;   ///< both Q6_K native_data and dense_i8 are resident (exact Q6_K for short T, i8_multi for long T)
++    bool hc_bf16 = false;             ///< the hyper-connection matrices are BF16 (no int8 or FP8 copy)
+ 
+     // MoE, on every layer
+     int64_t n_expert = 512;   ///< 0: a dense model
 diff --git a/include/basalt/models/qwen4exp/kernels/q80_vhead.hpp b/include/basalt/models/qwen4exp/kernels/q80_vhead.hpp
 index 5fb7ef7bf..d7da3aa8d 100644
 --- a/include/basalt/models/qwen4exp/kernels/q80_vhead.hpp
@@ -745,6 +806,22 @@ index 5fb7ef7bf..d7da3aa8d 100644
 +void q80p_discard_l2(void* ptr, size_t bytes, void* stream);
 +
  }  // namespace basalt::kernels
+diff --git a/include/basalt/models/qwen4exp/options.hpp b/include/basalt/models/qwen4exp/options.hpp
+index e8c4383df..a4e72e335 100644
+--- a/include/basalt/models/qwen4exp/options.hpp
++++ b/include/basalt/models/qwen4exp/options.hpp
+@@ -9,8 +9,9 @@ namespace basalt::models::qwen4exp {
+ 
+ struct Options : CommonOptions {
+     /// The forms the pack's weights are in, from its sections (engine_run): the prompt path's readers and buffers follow them.
+-    bool native_dense = false;   ///< the dense projections are native GGUF blocks (no int8 copy)
+-    bool hc_bf16 = false;        ///< the hyper-connection matrices are BF16 (no int8 or FP8 copy)
++    bool native_dense = false;        ///< the dense projections are native GGUF blocks (no int8 copy)
++    bool native_dense_dual = false;   ///< both Q6_K native_data and dense_i8 are resident (exact Q6_K for short T, i8_multi for long T)
++    bool hc_bf16 = false;             ///< the hyper-connection matrices are BF16 (no int8 or FP8 copy)
+     /// The verifier's window rows, decided when the expert cache is sized (cache_size): the batch slots' whole draft
+     /// windows (kernels::verify_window_rows) when that leaves every expert resident, else the most rows that do; 0
+     /// before the decision.
 diff --git a/include/basalt/spec/suffix_drafter.hpp b/include/basalt/spec/suffix_drafter.hpp
 index 29ebc7ccb..b5481d063 100644
 --- a/include/basalt/spec/suffix_drafter.hpp
@@ -766,6 +843,224 @@ index 29ebc7ccb..b5481d063 100644
  };
  
  }  // namespace basalt::spec
+diff --git a/src/core/model_file.cpp b/src/core/model_file.cpp
+index 9f4c8f5db..977c41191 100644
+--- a/src/core/model_file.cpp
++++ b/src/core/model_file.cpp
+@@ -7,13 +7,16 @@
+ #include "basalt/platform/memory.hpp"
+ 
+ #include <algorithm>
++#include <atomic>
+ #include <cerrno>
+ #include <cmath>
+ #include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
+ #include <limits>
++#include <sstream>
+ #include <string>
++#include <thread>
+ 
+ namespace basalt::core {
+ 
+@@ -643,11 +646,179 @@ bool hc_fp8_read(const ModelFile& mf, std::string& err) {
+             return false;
+         }
+         t[name] = HcFp8Copy{r.path, (uint32_t) rows->u64(), (uint32_t) cols->u64(), r.offset + codes->u64(),
+-                            r.offset + scales->u64()};
++                            r.offset + scales->u64(), {}, {}};
+     }
+     return true;
+ }
+ 
++namespace {
++inline float u32_to_f32(uint32_t u) { float f; std::memcpy(&f, &u, sizeof f); return f; }
++inline uint32_t f32_to_u32(float f) { uint32_t u; std::memcpy(&u, &f, sizeof u); return u; }
++
++inline uint8_t f32_to_e4m3fn_rne(float v) {
++    const uint32_t u = f32_to_u32(v);
++    const uint32_t m = u & 0x7FFFFFFFu;
++    const uint8_t sgn = (uint8_t) ((u >> 24) & 0x80u);
++    if (m > 0x7F800000u) return (uint8_t) (0x7Du | sgn);
++    if (m < 0x3C800000u) {
++        const uint8_t sc = (uint8_t) std::nearbyintf(std::fabs(v) * 512.0f);
++        return (uint8_t) (sc | sgn);
++    }
++    uint32_t t = m < 0x43E00000u ? m : 0x43E00000u;
++    const uint32_t lsb = (t >> 20) & 1u;
++    t = (t - 0x3BF80001u + lsb) >> 20;
++    return (uint8_t) (t | sgn);
++}
++
++void fp8_row_quantize_bf16(const uint8_t* raw, int kind, uint32_t rows, uint32_t cols,
++                           uint8_t* dst_codes, uint16_t* dst_scales) {
++    const uint16_t* w16 = kind == 4 ? reinterpret_cast<const uint16_t*>(raw) : nullptr;
++    const uint32_t* w32 = kind == 1 ? reinterpret_cast<const uint32_t*>(raw) : nullptr;
++    for (uint32_t r = 0; r < rows; ++r) {
++        const size_t base = (size_t) r * cols;
++        float amax = 0.0f;
++        for (uint32_t c = 0; c < cols; ++c) {
++            const uint32_t bits = w16 ? ((uint32_t) w16[base + c] << 16) : (w32[base + c] & 0xFFFF0000u);
++            const float x = u32_to_f32(bits);
++            const float ax = std::fabs(x);
++            if (ax > amax) amax = ax;
++        }
++        uint8_t* out_row = dst_codes + base;
++        if (amax == 0.0f) {
++            dst_scales[r] = 0;
++            std::memset(out_row, 0, cols);
++            continue;
++        }
++        const float raw_s = (float) ((double) amax / 448.0);
++        const uint32_t rb = f32_to_u32(raw_s);
++        uint16_t sw = (uint16_t) (((uint64_t) rb + 0x7FFFull + ((rb >> 16) & 1u)) >> 16);
++        if (sw == 0) sw = 1;
++        dst_scales[r] = sw;
++        const float scale = u32_to_f32((uint32_t) sw << 16);
++        const float recip = (float) (1.0 / (double) scale);
++        for (uint32_t c = 0; c < cols; ++c) {
++            const uint32_t bits = w16 ? ((uint32_t) w16[base + c] << 16) : (w32[base + c] & 0xFFFF0000u);
++            out_row[c] = f32_to_e4m3fn_rne(u32_to_f32(bits) * recip);
++        }
++    }
++}
++
++bool is_hc_mix_name(const std::string& n) {
++    if (n == "output_hc_down.weight" || n == "output_hc_up.weight") return true;
++    if (n.rfind("blk.", 0) != 0) return false;
++    return n.ends_with(".hc_attn_down.weight") || n.ends_with(".hc_attn_up.weight") ||
++           n.ends_with(".hc_ffn_down.weight") || n.ends_with(".hc_ffn_up.weight");
++}
++}  // namespace
++
++bool hc_fp8_synth_from_dense(const ModelSources& srcs, std::string& err) {
++    auto& t = hc_fp8_table();
++    t.clear();
++    if (srcs.dense.empty() || srcs.dense_index.empty()) {
++        err = "hc_fp8_synth: pack has no dense/dense.index section";
++        return false;
++    }
++    struct Job {
++        std::string name;
++        FileRange src;
++        uint64_t off = 0, bytes = 0;
++        int kind = 4;
++        uint32_t rows = 0, cols = 0;
++    };
++    std::vector<Job> jobs;
++    std::vector<uint8_t> idx_bytes;
++    if (!read_range(srcs.dense_index, idx_bytes, err)) return false;
++    {
++        std::istringstream iss(std::string(idx_bytes.begin(), idx_bytes.end()));
++        std::string line;
++        while (std::getline(iss, line)) {
++            if (line.empty() || line[0] == '#') continue;
++            std::istringstream ls(line);
++            std::string name;
++            int file_id = -1, kind = -1;
++            uint64_t src_off = 0, src_bytes = 0, dst_off = 0, dst_bytes = 0, cols = 0, rows = 0;
++            if (!(ls >> name >> file_id >> kind >> src_off >> src_bytes >> dst_off >> dst_bytes >> cols >> rows)) continue;
++            if (!is_hc_mix_name(name)) continue;
++            if (file_id != 0 || (kind != 4 && kind != 1)) {
++                err = "hc_fp8_synth: " + name + " is not BF16 in dense section";
++                return false;
++            }
++            const uint64_t expect = rows * cols * (kind == 4 ? 2ull : 4ull);
++            if (rows == 0 || cols == 0 || src_bytes != expect) {
++                err = "hc_fp8_synth: " + name + " has unexpected byte size";
++                return false;
++            }
++            jobs.push_back(Job{name, srcs.dense, src_off, src_bytes, kind, (uint32_t) rows, (uint32_t) cols});
++        }
++    }
++    if (jobs.empty()) {
++        err = "hc_fp8_synth: no BF16 hyper-connection matrices found in dense.index";
++        return false;
++    }
++    if (!srcs.mtp_dense.empty() && !srcs.mtp_dense_index.empty()) {
++        std::vector<uint8_t> midx;
++        if (read_range(srcs.mtp_dense_index, midx, err)) {
++            std::istringstream iss(std::string(midx.begin(), midx.end()));
++            std::string line;
++            while (std::getline(iss, line)) {
++                std::istringstream ls(line);
++                std::string name, dtype;
++                uint64_t rows = 0, cols = 0, off = 0, nb = 0;
++                if (!(ls >> name >> dtype >> rows >> cols >> off >> nb)) continue;
++                if (dtype != "bf16" || name.find("hyper_connection") == std::string::npos) continue;
++                if (!name.ends_with("input_mix_weight_down.weight") && !name.ends_with("input_mix_weight_up.weight")) continue;
++                if (rows * cols * 2ull != nb) continue;
++                jobs.push_back(Job{"mtp." + name, srcs.mtp_dense, off, nb, 4, (uint32_t) rows, (uint32_t) cols});
++            }
++        }
++    }
++    std::vector<HcFp8Copy> results(jobs.size());
++    std::atomic<size_t> next{0};
++    std::atomic<bool> failed{false};
++    std::string fail_err;
++    const unsigned n_threads = std::max(1u, std::min<unsigned>(16u, std::min<unsigned>((unsigned) jobs.size(),
++                                                                                        std::thread::hardware_concurrency())));
++    std::vector<std::thread> workers;
++    workers.reserve(n_threads);
++    for (unsigned ti = 0; ti < n_threads; ++ti) {
++        workers.emplace_back([&] {
++            std::vector<uint8_t> raw;
++            while (!failed.load(std::memory_order_relaxed)) {
++                const size_t i = next.fetch_add(1, std::memory_order_relaxed);
++                if (i >= jobs.size()) break;
++                const Job& j = jobs[i];
++                raw.resize((size_t) j.bytes);
++                std::string local_err;
++                if (!read_range_at(j.src, j.off, raw.data(), j.bytes, local_err)) {
++                    if (!failed.exchange(true)) fail_err = local_err;
++                    break;
++                }
++                HcFp8Copy copy;
++                copy.rows = j.rows;
++                copy.cols = j.cols;
++                copy.mem_codes.resize((size_t) j.rows * j.cols);
++                copy.mem_scales.resize(j.rows);
++                fp8_row_quantize_bf16(raw.data(), j.kind, j.rows, j.cols, copy.mem_codes.data(), copy.mem_scales.data());
++                results[i] = std::move(copy);
++            }
++        });
++    }
++    for (auto& w : workers) w.join();
++    if (failed.load()) {
++        err = fail_err.empty() ? "hc_fp8_synth: read failed" : fail_err;
++        return false;
++    }
++    for (size_t i = 0; i < jobs.size(); ++i) t[jobs[i].name] = std::move(results[i]);
++    return true;
++}
++
++void hc_fp8_release_host() {
++    for (auto& [name, c] : hc_fp8_table()) {
++        std::vector<uint8_t>().swap(c.mem_codes);
++        std::vector<uint16_t>().swap(c.mem_scales);
++    }
++}
++
+ const HcFp8Copy* hc_fp8_find(const std::string& name, int rows, int cols) {
+     const auto it = hc_fp8_table().find(name);
+     if (it == hc_fp8_table().end() || (int) it->second.rows != rows || (int) it->second.cols != cols) return nullptr;
+diff --git a/src/core/weights.cpp b/src/core/weights.cpp
+index bfeab7458..b4eb56bca 100644
+--- a/src/core/weights.cpp
++++ b/src/core/weights.cpp
+@@ -483,8 +483,10 @@ bool WeightTable::rebind(const std::string& name, const void* data) {
+ }
+ 
+ bool WeightTable::add_fp8(const std::string& name, int64_t ne0, int64_t ne1, const void* codes, const void* scales) {
+-    if (table_.count(name) != 0 || (codes == nullptr) != (scales == nullptr)) return false;
++    const auto it = table_.find(name);
++    if ((it != table_.end() && it->second.data != nullptr) || (codes == nullptr) != (scales == nullptr)) return false;
+     WeightRef& r = table_[name];
++    r = WeightRef{};
+     r.data = codes;
+     r.resident = codes != nullptr;
+     r.bytes = (uint64_t) ne0 * (uint64_t) ne1;
 diff --git a/src/kernels/cuda/head_topk.cu b/src/kernels/cuda/head_topk.cu
 index eacf36c5a..711846d65 100644
 --- a/src/kernels/cuda/head_topk.cu
@@ -1070,6 +1365,292 @@ index eacf36c5a..711846d65 100644
          const uint64_t* final_input = partial;
          int final_groups = g.producer;
          if (g.producer > kMergeFanIn) {
+diff --git a/src/kernels/cuda/moe_tile.cu b/src/kernels/cuda/moe_tile.cu
+index 6f323e8ae..088064699 100644
+--- a/src/kernels/cuda/moe_tile.cu
++++ b/src/kernels/cuda/moe_tile.cu
+@@ -4,6 +4,7 @@
+ // do not depend on the tile shape or the pairs beside it (expert_tile.cuh), so the shapes below serve every window.
+ #include "basalt/kernels/moe_ffn.hpp"
+ 
++#include "basalt/core/diag.hpp"
+ #include "basalt/kernels/expert_plan.hpp"
+ #include "basalt/kernels/expert_rows.hpp"
+ #include "basalt/kernels/pdl.hpp"
+@@ -72,8 +73,9 @@ using Down = xt::TmaCfg<kFf, 4, 8, 2, false, 256, 4>;
+ using DownBulk = xt::TmaCfg<kFf, 2, 8, 2, false, kFf, 1>;
+ using DownWide = xt::TmaCfg<kFf, 8, 16, 2>;
+ constexpr int kWideDown = 1024;
+-// Integrated GPUs up to this SM count stream full-K weight slices via persistent bulk CTA copies with evict-first L2 hint.
+-constexpr int kCompactSmMax = 64;
++// Mobile/compact Blackwell GPUs up to 96 SMs (GB10 48 SMs, RTX 5090 Laptop 82 SMs) stream full-K weight slices via
++// persistent hardware cp.async.bulk TMA with L2::evict_first.
++constexpr int kCompactSmMax = 96;
+ 
+ // MXFP8 (expert_tile.cuh's kernels; rows twice NVFP4's bytes): below kMxNarrow pairs 64 weight rows an item by 8 entries
+ // over three stages (more items: a few experts' rows still fill the card), then 128 rows by 8, 128 rows by 16 over two
+@@ -153,10 +155,9 @@ bool compact_sm() {
+         return false;
+     }
+     if (cached_dev != dev) {
+-        int integrated = 0, sms = 0;
+-        if (cudaDeviceGetAttribute(&integrated, cudaDevAttrIntegrated, dev) == cudaSuccess
+-            && cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, dev) == cudaSuccess) {
+-            cached = integrated != 0 && sms > 0 && sms <= kCompactSmMax;
++        int sms = 0;
++        if (cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, dev) == cudaSuccess) {
++            cached = sms > 0 && sms <= kCompactSmMax;
+             cached_dev = dev;
+         } else {
+             (void) cudaGetLastError();
+@@ -237,7 +238,8 @@ void gate_up_tile(const Experts& e, const TilePlan& p, const float* x, int rows,
+         check("moe gate_up_tile");
+         return;
+     }
+-    const bool small_bulk = p.pairs < kWideGateUp && compact_sm();
++    static const int moe_bulk = (int) basalt::core::exp_flag("moe_bulk", -1);
++    const bool small_bulk = p.pairs < kWideGateUp && (moe_bulk < 0 ? compact_sm() : (moe_bulk == 2 || moe_bulk == 3));
+     if (p.pairs < kWideGateUp && !small_bulk) {
+         gate_up_one<GateUpSmall>(e, p, x, h, s);
+     } else {
+@@ -273,9 +275,10 @@ void down_tile(const Experts& e, const TilePlan& p, const uint16_t* h, float* y,
+         check("moe down_tile");
+         return;
+     }
++    static const int moe_bulk = (int) basalt::core::exp_flag("moe_bulk", -1);
+     const cudaStream_t s = (cudaStream_t) stream;
+     if (p.pairs < kWideDown) {
+-        if (compact_sm()) down_one<DownBulk>(e, p, h, y, s);
++        if (moe_bulk < 0 ? compact_sm() : (moe_bulk == 1 || moe_bulk == 3)) down_one<DownBulk>(e, p, h, y, s);
+         else down_one<Down>(e, p, h, y, s);
+     } else {
+         down_one<DownWide>(e, p, h, y, s);
+diff --git a/src/kernels/cuda/native_bf16.cu b/src/kernels/cuda/native_bf16.cu
+index 9be79c73d..d2a8da15f 100644
+--- a/src/kernels/cuda/native_bf16.cu
++++ b/src/kernels/cuda/native_bf16.cu
+@@ -81,7 +81,7 @@ __global__ void bf16_f32_mmvf_kernel(const float* __restrict__ x, const uint16_t
+     }
+     float acc = 0.0f;
+     for (int pair = t; pair < n_in / 2; pair += BLOCK_SIZE) {
+-        const uint32_t weight = weights2[pair];
++        const uint32_t weight = __ldcs(weights2 + pair);
+         const float2 input = inputs2[pair];
+         // Match the two ordered multiply-adds in ggml_cuda_mad, not a pair sum followed by one add.
+         acc = __fmaf_rn(f32_from_bf16((uint16_t) weight), input.x, acc);
+@@ -132,7 +132,7 @@ __global__ void bf16_f32_mmvf_multi_kernel(const float* __restrict__ x, int64_t
+ #pragma unroll
+         for (int r = 0; r < R; ++r) {
+             if (r0 + r >= n_out) break;
+-            const uint32_t weight = reinterpret_cast<const uint32_t*>(w + (size_t) (r0 + r) * n_in)[pair];
++            const uint32_t weight = __ldcs(reinterpret_cast<const uint32_t*>(w + (size_t) (r0 + r) * n_in) + pair);
+             const float w0 = f32_from_bf16((uint16_t) weight), w1 = f32_from_bf16((uint16_t) (weight >> 16));
+ #pragma unroll
+             for (int k = 0; k < NT; ++k) {
+@@ -156,6 +156,7 @@ __global__ void bf16_f32_mmvf_multi_kernel(const float* __restrict__ x, int64_t
+             sum = mmvf_warp_scatter<P>(p);
+         }
+     }
++    if (t == 0) pdl_launch_dependents();
+     if (t < P) {
+         const int r = t / NT, k = t % NT;
+         if (k < n_tok && r0 + r < n_out) y[(size_t) k * ldy + r0 + r] = sum;
+@@ -195,9 +196,20 @@ __global__ void __launch_bounds__(256, 2) bf16_f32_mmvf_x2048_kernel(const float
+                                                                       const uint16_t* __restrict__ w, float* __restrict__ y,
+                                                                       int64_t ldy, int n_tok, int n_out) {
+     constexpr int NT = 8, PPT = 4, BS = 256, N_IN = 2048;
+-    pdl_wait();
+     const int t = threadIdx.x, lane = t & 31, warp = t >> 5;
+     const int k0 = blockIdx.y * NT;
++    const int rbase = blockIdx.x * RB;
++    // Prefetch the first group's weight cache lines (128B stride) during the preceding kernel's tail before pdl_wait.
++    if ((lane & 31) == 0) {
++        const int rr = rbase + (warp & 3);
++        const int col_pair = (warp >> 2) * 512;
++        if (rr < n_out) {
++            const uint32_t* wp = reinterpret_cast<const uint32_t*>(w + (size_t) rr * N_IN) + col_pair;
++#pragma unroll
++            for (int c = 0; c < 512; c += 32) asm volatile("prefetch.global.L2 [%0];" ::"l"(wp + c));
++        }
++    }
++    pdl_wait();
+     x += (size_t) k0 * ldx;
+     y += (size_t) k0 * ldy;
+     n_tok = min(n_tok - k0, NT);
+@@ -207,11 +219,11 @@ __global__ void __launch_bounds__(256, 2) bf16_f32_mmvf_x2048_kernel(const float
+ #pragma unroll
+         for (int k = 0; k < NT; ++k)
+             in[ii][k] = k < n_tok ? reinterpret_cast<const float2*>(x + (size_t) k * ldx)[t + ii * BS] : make_float2(0.f, 0.f);
+-    __shared__ float partials[2][32][9];   // [group parity][item][warp], a row of nine: no bank conflicts either way
+-    const int rbase = blockIdx.x * RB;
++    __shared__ float partials[RB == 4 ? 1 : 2][32][9];   // [group parity][item][warp], a row of nine: no bank conflicts either way
+ #pragma unroll 1
+     for (int g = 0; g < RB / 4; ++g) {
+         const int r0 = rbase + g * 4;
++        if (r0 >= n_out) break;
+         float acc[32];
+ #pragma unroll
+         for (int i = 0; i < 32; ++i) acc[i] = 0.0f;
+@@ -220,7 +232,7 @@ __global__ void __launch_bounds__(256, 2) bf16_f32_mmvf_x2048_kernel(const float
+             if (r0 + r >= n_out) break;
+             uint32_t wd[PPT];
+ #pragma unroll
+-            for (int ii = 0; ii < PPT; ++ii) wd[ii] = reinterpret_cast<const uint32_t*>(w + (size_t) (r0 + r) * N_IN)[t + ii * BS];
++            for (int ii = 0; ii < PPT; ++ii) wd[ii] = __ldcs(reinterpret_cast<const uint32_t*>(w + (size_t) (r0 + r) * N_IN) + t + ii * BS);
+ #pragma unroll
+             for (int ii = 0; ii < PPT; ++ii) {
+                 const float w0 = f32_from_bf16((uint16_t) wd[ii]), w1 = f32_from_bf16((uint16_t) (wd[ii] >> 16));
+@@ -231,9 +243,10 @@ __global__ void __launch_bounds__(256, 2) bf16_f32_mmvf_x2048_kernel(const float
+                 }
+             }
+         }
+-        float* const pb = &partials[g & 1][0][0];
++        float* const pb = &partials[RB == 4 ? 0 : (g & 1)][0][0];
+         pb[lane * 9 + warp] = mmvf_reduce_scatter<32>(acc, lane);   // lane l: item l's total over this warp
+         __syncthreads();
++        if (g == RB / 4 - 1 && t == 0) pdl_launch_dependents();
+         if (warp == 0) {
+             // the original's second warp sum over partials[0..31] (warps 0..7, then zeros): each of the first eight is
+             // added to a zero first, then the xor tree 4, 2, 1
+@@ -258,7 +271,6 @@ __global__ void __launch_bounds__(256, 2) bf16_f32_mmvf_pair_x2048_kernel(const
+                                                                            float* __restrict__ y1, int64_t ldy1, int n1,
+                                                                            int b0_count, int n_tok) {
+     constexpr int NT = 8, PPT = 4, BS = 256, N_IN = 2048;
+-    pdl_wait();
+     const int t = threadIdx.x, lane = t & 31, warp = t >> 5;
+     const int k0 = blockIdx.y * NT;
+     const bool hi = (int) blockIdx.x >= b0_count;
+@@ -267,6 +279,16 @@ __global__ void __launch_bounds__(256, 2) bf16_f32_mmvf_pair_x2048_kernel(const
+     float* const __restrict__ y = (hi ? y1 : y0) + (size_t) k0 * ldy;
+     const int rbase = (hi ? (int) blockIdx.x - b0_count : (int) blockIdx.x) * RB;
+     const int n_out = hi ? n1 : n0;
++    if ((lane & 31) == 0) {
++        const int rr = rbase + (warp & 3);
++        const int col_pair = (warp >> 2) * 512;
++        if (rr < n_out) {
++            const uint32_t* wp = reinterpret_cast<const uint32_t*>(w + (size_t) rr * N_IN) + col_pair;
++#pragma unroll
++            for (int c = 0; c < 512; c += 32) asm volatile("prefetch.global.L2 [%0];" ::"l"(wp + c));
++        }
++    }
++    pdl_wait();
+     x += (size_t) k0 * ldx;
+     n_tok = min(n_tok - k0, NT);
+     float2 in[PPT][NT];
+@@ -275,7 +297,7 @@ __global__ void __launch_bounds__(256, 2) bf16_f32_mmvf_pair_x2048_kernel(const
+ #pragma unroll
+         for (int k = 0; k < NT; ++k)
+             in[ii][k] = k < n_tok ? reinterpret_cast<const float2*>(x + (size_t) k * ldx)[t + ii * BS] : make_float2(0.f, 0.f);
+-    __shared__ float partials[2][32][9];
++    __shared__ float partials[RB == 4 ? 1 : 2][32][9];
+ #pragma unroll 1
+     for (int g = 0; g < RB / 4; ++g) {
+         const int r0 = rbase + g * 4;
+@@ -288,7 +310,7 @@ __global__ void __launch_bounds__(256, 2) bf16_f32_mmvf_pair_x2048_kernel(const
+             if (r0 + r >= n_out) break;
+             uint32_t wd[PPT];
+ #pragma unroll
+-            for (int ii = 0; ii < PPT; ++ii) wd[ii] = reinterpret_cast<const uint32_t*>(w + (size_t) (r0 + r) * N_IN)[t + ii * BS];
++            for (int ii = 0; ii < PPT; ++ii) wd[ii] = __ldcs(reinterpret_cast<const uint32_t*>(w + (size_t) (r0 + r) * N_IN) + t + ii * BS);
+ #pragma unroll
+             for (int ii = 0; ii < PPT; ++ii) {
+                 const float a = f32_from_bf16((uint16_t) wd[ii]), b = f32_from_bf16((uint16_t) (wd[ii] >> 16));
+@@ -299,9 +321,10 @@ __global__ void __launch_bounds__(256, 2) bf16_f32_mmvf_pair_x2048_kernel(const
+                 }
+             }
+         }
+-        float* const pb = &partials[g & 1][0][0];
++        float* const pb = &partials[RB == 4 ? 0 : (g & 1)][0][0];
+         pb[lane * 9 + warp] = mmvf_reduce_scatter<32>(acc, lane);
+         __syncthreads();
++        if (g == RB / 4 - 1 && t == 0) pdl_launch_dependents();
+         if (warp == 0) {
+             float q[8];
+ #pragma unroll
+@@ -337,9 +360,11 @@ __global__ void bf16_f32_mmvf_pair_kernel(const float* __restrict__ x, int64_t l
+     uint32_t first_weight[R];
+ #pragma unroll
+     for (int r = 0; r < R; ++r) {
+-        first_weight[r] = t < npairs ? wr[r][t] : 0u;
+-        for (int pair = t + BLOCK_SIZE; pair < npairs; pair += BLOCK_SIZE)
+-            asm volatile("prefetch.global.L2 [%0];" ::"l"(wr[r] + pair));
++        first_weight[r] = t < npairs ? __ldcs(wr[r] + t) : 0u;
++        if ((t & 31) == 0) {
++            for (int pair = t + BLOCK_SIZE; pair < npairs; pair += BLOCK_SIZE)
++                asm volatile("prefetch.global.L2 [%0];" ::"l"(wr[r] + pair));
++        }
+     }
+     pdl_wait();
+     __shared__ float partials[R][NT][32];
+@@ -364,7 +389,7 @@ __global__ void bf16_f32_mmvf_pair_kernel(const float* __restrict__ x, int64_t l
+ #pragma unroll
+         for (int r = 0; r < R; ++r) {
+             if (r0 + r >= n_out) break;
+-            const uint32_t weight = pair == t ? first_weight[r] : wr[r][pair];
++            const uint32_t weight = pair == t ? first_weight[r] : __ldcs(wr[r] + pair);
+             const float a = f32_from_bf16((uint16_t) weight), b = f32_from_bf16((uint16_t) (weight >> 16));
+ #pragma unroll
+             for (int k = 0; k < NT; ++k) {
+@@ -387,6 +412,7 @@ __global__ void bf16_f32_mmvf_pair_kernel(const float* __restrict__ x, int64_t l
+             sum = mmvf_warp_scatter<P>(p);
+         }
+     }
++    if (t == 0) pdl_launch_dependents();
+     if (t < P) {
+         const int r = t / NT, k = t % NT;
+         const int g = r0 + r;
+@@ -423,16 +449,18 @@ void bf16_gemv_fp32_mmvf_multi(const float* x, int64_t ldx, const uint16_t* w, f
+     // row read once per block)
+     const unsigned tiles = (unsigned) ((n_tok + 7) / 8);
+     const int rows = tiles >= 4 ? 4 : tiles > 1 ? 2 : 1;
+-    if (tiles >= 2 && n_in == 2048 && mmvf_block_size(n_in) == 256) {
++    if (n_tok >= 2 && n_in == 2048 && mmvf_block_size(n_in) == 256) {
+         // one block a tile of eight tokens and RB weight rows (2 blocks/SM -> wave = 2 * sm_count):
+-        // pick the smallest RB that keeps the grid to one wave, else RB = 32
++        // pick the smallest RB in {4, 8, 16, 32} that keeps the grid to one wave, else RB = 32
+         const int64_t wave = 2 * (int64_t) sm_count();
+-        const int rb = ((n_out + 7) / 8) * (int64_t) tiles <= wave ? 8
++        const int rb = ((n_out + 3) / 4) * (int64_t) tiles <= wave ? 4
++                     : ((n_out + 7) / 8) * (int64_t) tiles <= wave ? 8
+                      : ((n_out + 15) / 16) * (int64_t) tiles <= wave ? 16 : 32;
+         const dim3 g2((unsigned) ((n_out + rb - 1) / rb), tiles);
+         if (rb == 32) launch_pdl(bf16_f32_mmvf_x2048_kernel<32>, g2, dim3(256), 0, st, x, ldx, w, y, ldy, n_tok, (int) n_out);
+         else if (rb == 16) launch_pdl(bf16_f32_mmvf_x2048_kernel<16>, g2, dim3(256), 0, st, x, ldx, w, y, ldy, n_tok, (int) n_out);
+-        else launch_pdl(bf16_f32_mmvf_x2048_kernel<8>, g2, dim3(256), 0, st, x, ldx, w, y, ldy, n_tok, (int) n_out);
++        else if (rb == 8) launch_pdl(bf16_f32_mmvf_x2048_kernel<8>, g2, dim3(256), 0, st, x, ldx, w, y, ldy, n_tok, (int) n_out);
++        else launch_pdl(bf16_f32_mmvf_x2048_kernel<4>, g2, dim3(256), 0, st, x, ldx, w, y, ldy, n_tok, (int) n_out);
+         const cudaError_t r2 = cudaGetLastError();
+         if (r2 != cudaSuccess)
+             throw std::runtime_error(std::string("bf16_gemv_fp32_mmvf_multi launch: ") + cudaGetErrorString(r2));
+@@ -512,12 +540,12 @@ void bf16_gemv_fp32_mmvf_pair(const float* x, int64_t ldx, const uint16_t* w0, f
+     const cudaStream_t st = (cudaStream_t) stream;
+     const int n_out = (int) (n0 + n1);
+     const unsigned tiles = (unsigned) ((n_tok + 7) / 8);
+-    if (tiles >= 2 && n_in == 2048 && mmvf_block_size(n_in) == 256) {
++    if (n_tok >= 2 && n_in == 2048 && mmvf_block_size(n_in) == 256) {
+         const int64_t wave = 2 * (int64_t) sm_count();
+         auto pair_blocks = [&](int rb) -> int64_t {
+             return ((n0 + rb - 1) / rb + (n1 + rb - 1) / rb) * (int64_t) tiles;
+         };
+-        const int rb = pair_blocks(8) <= wave ? 8 : pair_blocks(16) <= wave ? 16 : 32;
++        const int rb = pair_blocks(4) <= wave ? 4 : pair_blocks(8) <= wave ? 8 : pair_blocks(16) <= wave ? 16 : 32;
+         const int b0_count = (int) ((n0 + rb - 1) / rb);
+         const int b1_count = (int) ((n1 + rb - 1) / rb);
+         const dim3 g2((unsigned) (b0_count + b1_count), tiles);
+@@ -527,9 +555,12 @@ void bf16_gemv_fp32_mmvf_pair(const float* x, int64_t ldx, const uint16_t* w0, f
+         else if (rb == 16)
+             launch_pdl(bf16_f32_mmvf_pair_x2048_kernel<16>, g2, dim3(256), 0, st, x, ldx, w0, y0, ldy0, (int) n0,
+                        w1, y1, ldy1, (int) n1, b0_count, n_tok);
+-        else
++        else if (rb == 8)
+             launch_pdl(bf16_f32_mmvf_pair_x2048_kernel<8>, g2, dim3(256), 0, st, x, ldx, w0, y0, ldy0, (int) n0,
+                        w1, y1, ldy1, (int) n1, b0_count, n_tok);
++        else
++            launch_pdl(bf16_f32_mmvf_pair_x2048_kernel<4>, g2, dim3(256), 0, st, x, ldx, w0, y0, ldy0, (int) n0,
++                       w1, y1, ldy1, (int) n1, b0_count, n_tok);
+         const cudaError_t r2 = cudaGetLastError();
+         if (r2 != cudaSuccess)
+             throw std::runtime_error(std::string("bf16_gemv_fp32_mmvf_pair launch: ") + cudaGetErrorString(r2));
 diff --git a/src/kernels/cuda/window_gemm.cu b/src/kernels/cuda/window_gemm.cu
 index cc193aa26..74d58c3ac 100644
 --- a/src/kernels/cuda/window_gemm.cu
@@ -2271,6 +2852,49 @@ index c0437e1f5..ec5c1ceae 100644
      return true;
  }
  }  // namespace basalt::core
+diff --git a/src/models/qwen4exp/decode/verify/hc8.cpp b/src/models/qwen4exp/decode/verify/hc8.cpp
+index 492c7aedf..b2f630904 100644
+--- a/src/models/qwen4exp/decode/verify/hc8.cpp
++++ b/src/models/qwen4exp/decode/verify/hc8.cpp
+@@ -58,16 +58,28 @@ void fp8_read_into(const HcFp8Copy& c, uint8_t* at, LoadPlan& reads) {
+     int dev = 0;
+     cudaGetDevice(&dev);
+     LoadItem it;
+-    it.file = reads.file(c.path);
+-    it.off = c.codes;
+-    it.bytes = (uint64_t) c.rows * c.cols;
+-    it.dev = at;
+-    it.device = dev;
+-    reads.add(it);
+-    it.off = c.scales;
+-    it.bytes = (uint64_t) c.rows * 2;
+-    it.dev = at + fp8_codes_room(c);
+-    reads.add(it);
++    if (!c.mem_codes.empty()) {
++        it.from = c.mem_codes.data();
++        it.bytes = (uint64_t) c.rows * c.cols;
++        it.dev = at;
++        it.device = dev;
++        reads.add(it);
++        it.from = reinterpret_cast<const uint8_t*>(c.mem_scales.data());
++        it.bytes = (uint64_t) c.rows * 2;
++        it.dev = at + fp8_codes_room(c);
++        reads.add(it);
++    } else {
++        it.file = reads.file(c.path);
++        it.off = c.codes;
++        it.bytes = (uint64_t) c.rows * c.cols;
++        it.dev = at;
++        it.device = dev;
++        reads.add(it);
++        it.off = c.scales;
++        it.bytes = (uint64_t) c.rows * 2;
++        it.dev = at + fp8_codes_room(c);
++        reads.add(it);
++    }
+     basalt::kernels::hc_fp8_mix_register(at, at, (const uint16_t*) (at + fp8_codes_room(c)));
+ }
+ }  // namespace
 diff --git a/src/models/qwen4exp/decode/verify/lifecycle.cpp b/src/models/qwen4exp/decode/verify/lifecycle.cpp
 index 427289340..30c867a27 100644
 --- a/src/models/qwen4exp/decode/verify/lifecycle.cpp
@@ -2319,6 +2943,195 @@ index 427289340..30c867a27 100644
      {
          int least = 0, greatest = 0;
          if (cudaDeviceGetStreamPriorityRange(&least, &greatest) != cudaSuccess ||
+diff --git a/src/models/qwen4exp/kernels/dense_tc_dot.cuh b/src/models/qwen4exp/kernels/dense_tc_dot.cuh
+index 25f03de77..cafe98a2f 100644
+--- a/src/models/qwen4exp/kernels/dense_tc_dot.cuh
++++ b/src/models/qwen4exp/kernels/dense_tc_dot.cuh
+@@ -47,6 +47,11 @@ __device__ __align__(4) int8_t dtc_iq4nl[16] = {-127, -104, -83, -65, -49, -35,
+                                                 1,    13,   25,  38,  53,  69,  89,  113};
+ 
+ #if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900
++__device__ __forceinline__ uint64_t dtc_evict_first_policy() {
++    uint64_t p = 0;
++    asm volatile("createpolicy.fractional.L2::evict_first.b64 %0, 1.0;" : "=l"(p));
++    return p;
++}
+ __device__ __forceinline__ void mma_k32(int (&d)[4], uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t b0,
+                                         uint32_t b1) {
+     asm("mma.sync.aligned.m16n8k32.row.col.s32.s8.s8.s32 {%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%10,%10,%10,%10};\n"
+diff --git a/src/models/qwen4exp/kernels/dense_tc_ring.cuh b/src/models/qwen4exp/kernels/dense_tc_ring.cuh
+index 138485f05..07a77fa6f 100644
+--- a/src/models/qwen4exp/kernels/dense_tc_ring.cuh
++++ b/src/models/qwen4exp/kernels/dense_tc_ring.cuh
+@@ -175,7 +175,8 @@ __device__ __forceinline__ void dense_tc_tile_block(int blk, int nblk, uint8_t*
+         if (i < full) { tile = blk + i * nblk; lo = 0; rows = min(16, n_out - tile * 16); return; }
+         tile = part_tile; lo = part_lo; rows = min(prow, n_out - tile * 16 - lo);
+     };
+-    // item i into slot i & 1 by warp 0, its rows at their places in the tile
++    // item i into slot i & 1 by warp 0, its rows at their places in the tile (cold weights tagged L2::evict_first)
++    const uint64_t evict_pol = dtc_evict_first_policy();
+     auto issue = [&](int i) {
+         int tile, lo, rows;
+         item(i, tile, lo, rows);
+@@ -185,9 +186,9 @@ __device__ __forceinline__ void dense_tc_tile_block(int blk, int nblk, uint8_t*
+             const uint32_t bytes = (uint32_t) ((rows * row_bytes + 15) & ~15);
+             if (lane == 0) {
+                 asm volatile("mbarrier.arrive.expect_tx.shared::cta.b64 _, [%0], %1;" ::"r"(bb), "r"(bytes) : "memory");
+-                asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [%0], [%1], %2, [%3];"
++                asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes.L2::cache_hint [%0], [%1], %2, [%3], %4;"
+                              ::"r"(sb + (uint32_t) (lo * row_bytes)), "l"(w + (size_t) tile * tb + (size_t) lo * row_bytes),
+-                             "r"(bytes), "r"(bb) : "memory");
++                             "r"(bytes), "r"(bb), "l"(evict_pol) : "memory");
+             }
+         } else {
+             if (lane == 0)
+@@ -195,9 +196,9 @@ __device__ __forceinline__ void dense_tc_tile_block(int blk, int nblk, uint8_t*
+                              "r"((uint32_t) (rows * row_bytes)) : "memory");
+             __syncwarp();
+             if (lane < rows)
+-                asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [%0], [%1], %2, [%3];"
++                asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes.L2::cache_hint [%0], [%1], %2, [%3], %4;"
+                              ::"r"(sb + (uint32_t) (lane * rs)), "l"(w + (size_t) tile * tb + (size_t) lane * row_bytes),
+-                             "r"((uint32_t) row_bytes), "r"(bb) : "memory");
++                             "r"((uint32_t) row_bytes), "r"(bb), "l"(evict_pol) : "memory");
+         }
+     };
+     const uint32_t* grid = nullptr;
+@@ -329,10 +330,12 @@ __device__ __forceinline__ void dense_tc_one_block(int blk, int split, uint8_t*
+                          "r"((uint32_t) (max(rows, 0) * row_bytes)) : "memory");
+     }
+     __syncthreads();
+-    if (tid >= lo && tid < lo + rows)   // one bulk copy per row, at a stride that spreads the rows over the banks
+-        asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [%0], [%1], %2, [%3];"
++    if (tid >= lo && tid < lo + rows) {   // one bulk copy per row, at a stride that spreads the rows over the banks
++        const uint64_t evict_pol = dtc_evict_first_policy();
++        asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes.L2::cache_hint [%0], [%1], %2, [%3], %4;"
+                      ::"r"((uint32_t) __cvta_generic_to_shared(slot + tid * rs)),
+-                     "l"(w + (size_t) (row0 + tid) * row_bytes), "r"((uint32_t) row_bytes), "r"(bb) : "memory");
++                     "l"(w + (size_t) (row0 + tid) * row_bytes), "r"((uint32_t) row_bytes), "r"(bb), "l"(evict_pol) : "memory");
++    }
+     pdl_wait();
+     const uint32_t* tbl = reinterpret_cast<const uint32_t*>(dtc_iq4nl);
+     uint32_t t0 = 0, t1 = 0, t2 = 0, t3 = 0;
+diff --git a/src/models/qwen4exp/kernels/dense_tc_wide.cuh b/src/models/qwen4exp/kernels/dense_tc_wide.cuh
+index dc855d773..51406b560 100644
+--- a/src/models/qwen4exp/kernels/dense_tc_wide.cuh
++++ b/src/models/qwen4exp/kernels/dense_tc_wide.cuh
+@@ -63,6 +63,7 @@ __global__ void __launch_bounds__(NW * 32) dense_tc_wide_nb_kernel(PairMat m0, P
+     const int mine = blk < ntiles ? (ntiles - 1 - blk) / nblk + 1 : 0;
+     const size_t xrow = (size_t) nb32 * kQ81;
+     const int ngroups = (ncols + 7) / 8;
++    const uint64_t evict_pol = dtc_evict_first_policy();
+     auto issue = [&](int i) {   // tile i of the block into slot i % nslot (the rows past n_out not copied)
+         const int tile = blk + i * nblk;
+         const bool second = tile >= nt0;
+@@ -74,8 +75,8 @@ __global__ void __launch_bounds__(NW * 32) dense_tc_wide_nb_kernel(PairMat m0, P
+         asm volatile("mbarrier.arrive.expect_tx.shared::cta.b64 _, [%0], %1;" ::"r"(bb), "r"((uint32_t) (nr * row_bytes)) : "memory");
+         // a row each into a padded stride: the eight rows a fragment read takes sit in different banks
+         for (int r = 0; r < nr; ++r)
+-            asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [%0], [%1], %2, [%3];"
+-                         ::"r"(sb + (uint32_t) (r * stride)), "l"(m.w + (size_t) (lt * 16 + r) * row_bytes), "r"((uint32_t) row_bytes), "r"(bb) : "memory");
++            asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes.L2::cache_hint [%0], [%1], %2, [%3], %4;"
++                         ::"r"(sb + (uint32_t) (r * stride)), "l"(m.w + (size_t) (lt * 16 + r) * row_bytes), "r"((uint32_t) row_bytes), "r"(bb), "l"(evict_pol) : "memory");
+     };
+     if (tid == 0) {
+         for (int q = 0; q < nslot; ++q)
+@@ -181,6 +182,7 @@ __global__ void __launch_bounds__(NW * 32) dense_tc_wide_kernel(PairMat m0, Pair
+     const int mine = blk < ntiles ? (ntiles - 1 - blk) / nblk + 1 : 0;
+     const size_t xrow = (size_t) nb32 * kQ81;
+     const int ngroups = (ncols + 7) / 8;
++    const uint64_t evict_pol = dtc_evict_first_policy();
+     auto issue = [&](int i) {   // tile i of the block into slot i % nslot (the rows past n_out not copied)
+         const int tile = blk + i * nblk;
+         const bool second = tile >= nt0;
+@@ -192,8 +194,8 @@ __global__ void __launch_bounds__(NW * 32) dense_tc_wide_kernel(PairMat m0, Pair
+         asm volatile("mbarrier.arrive.expect_tx.shared::cta.b64 _, [%0], %1;" ::"r"(bb), "r"((uint32_t) (nr * row_bytes)) : "memory");
+         // a row each into a padded stride: the eight rows a fragment read takes sit in different banks
+         for (int r = 0; r < nr; ++r)
+-            asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [%0], [%1], %2, [%3];"
+-                         ::"r"(sb + (uint32_t) (r * stride)), "l"(m.w + (size_t) (lt * 16 + r) * row_bytes), "r"((uint32_t) row_bytes), "r"(bb) : "memory");
++            asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes.L2::cache_hint [%0], [%1], %2, [%3], %4;"
++                         ::"r"(sb + (uint32_t) (r * stride)), "l"(m.w + (size_t) (lt * 16 + r) * row_bytes), "r"((uint32_t) row_bytes), "r"(bb), "l"(evict_pol) : "memory");
+     };
+     if (tid == 0) {
+         for (int q = 0; q < nslot; ++q)
+diff --git a/src/models/qwen4exp/kernels/hc_fp8_mix_encoded.cuh b/src/models/qwen4exp/kernels/hc_fp8_mix_encoded.cuh
+index 264eb81c2..7474a49e2 100644
+--- a/src/models/qwen4exp/kernels/hc_fp8_mix_encoded.cuh
++++ b/src/models/qwen4exp/kernels/hc_fp8_mix_encoded.cuh
+@@ -132,7 +132,7 @@ __global__ __launch_bounds__(SmallDownSchedule<Sg, Columns, Stages>::kThreads, 1
+ #pragma unroll
+         for (int kt = 0; kt < Ahead; ++kt) {
+             cta_mbarrier_arrive_expect_tx(full + kt, (Columns + Rows) * K);
+-            tma_load_2d(w + kt * Rows * K, maps.weight.get(), (first_k + kt) * K, row, full + kt);
++            tma_load_2d_evict_first(w + kt * Rows * K, maps.weight.get(), (first_k + kt) * K, row, full + kt);
+         }
+     }
+     wait_for_dependencies();
+@@ -144,7 +144,7 @@ __global__ __launch_bounds__(SmallDownSchedule<Sg, Columns, Stages>::kThreads, 1
+                 if (kt >= Ahead) {
+                     cta_mbarrier_wait(empty + stage, 1U ^ ((kt / Stages) & 1U));
+                     cta_mbarrier_arrive_expect_tx(full + stage, (Columns + Rows) * K);
+-                    tma_load_2d(w + stage * Rows * K, maps.weight.get(), (first_k + kt) * K, row, full + stage);
++                    tma_load_2d_evict_first(w + stage * Rows * K, maps.weight.get(), (first_k + kt) * K, row, full + stage);
+                 }
+                 tma_load_2d(x + stage * Columns * K, maps.activation.get(), (first_k + kt) * K, token0, full + stage);
+             }
+diff --git a/src/models/qwen4exp/kernels/hc_fused.cu b/src/models/qwen4exp/kernels/hc_fused.cu
+index 6c2bbf4b3..847f0123b 100644
+--- a/src/models/qwen4exp/kernels/hc_fused.cu
++++ b/src/models/qwen4exp/kernels/hc_fused.cu
+@@ -99,7 +99,9 @@ bool tmap(CUtensorMap* m, const void* base, CUtensorMapDataType ty, int rank, co
+     if (f == nullptr || base == nullptr) return false;
+     const cuuint32_t es[5] = {1, 1, 1, 1, 1};
+     return f(m, ty, (cuuint32_t) rank, const_cast<void*>(base), dims, strides, box, es, CU_TENSOR_MAP_INTERLEAVE_NONE,
+-             CU_TENSOR_MAP_SWIZZLE_NONE, CU_TENSOR_MAP_L2_PROMOTION_L2_256B, CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE) == CUDA_SUCCESS;
++             CU_TENSOR_MAP_SWIZZLE_NONE,
++             basalt::core::exp_flag("hc8_l2_promote", 0) != 0 ? CU_TENSOR_MAP_L2_PROMOTION_L2_256B : CU_TENSOR_MAP_L2_PROMOTION_NONE,
++             CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE) == CUDA_SUCCESS;
+ }
+ // A row-major [rows][cols] matrix (row stride `stride` bytes), box [box_r][box_c].
+ bool tmap_2d(CUtensorMap* m, const void* base, CUtensorMapDataType ty, uint64_t cols, uint64_t rows, uint64_t stride,
+diff --git a/src/models/qwen4exp/kernels/hc_fused_prims.cuh b/src/models/qwen4exp/kernels/hc_fused_prims.cuh
+index 0ccf10a67..dec8314be 100644
+--- a/src/models/qwen4exp/kernels/hc_fused_prims.cuh
++++ b/src/models/qwen4exp/kernels/hc_fused_prims.cuh
+@@ -36,20 +36,29 @@ __device__ __forceinline__ void bulk_g2s(void* dst, const void* src, unsigned by
+     asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [%0], [%1], %2, [%3];"
+                  ::"r"(smem_u32(dst)), "l"(src), "r"(bytes), "r"(smem_u32(bar)) : "memory");
+ }
++__device__ __forceinline__ uint64_t hc_evict_first_policy() {
++    uint64_t p;
++    asm("createpolicy.fractional.L2::evict_first.b64 %0, 1.0;" : "=l"(p));
++    return p;
++}
+ // A 2D tensor copy (box of the map) at element coordinates (x, y) into shared memory, completing on bar.
++// Cold streaming hc8 weight matrices (366 MiB/step) use L2::evict_first so they do not evict hot L2 state.
+ __device__ __forceinline__ void tma_2d(void* dst, const CUtensorMap* map, int x, int y, uint64_t* bar) {
+-    asm volatile("cp.async.bulk.tensor.2d.shared::cta.global.tile.mbarrier::complete_tx::bytes [%0], [%1, {%2, %3}], [%4];"
+-                 ::"r"(smem_u32(dst)), "l"(reinterpret_cast<uint64_t>(map)), "r"(x), "r"(y), "r"(smem_u32(bar))
++    const uint64_t policy = hc_evict_first_policy();
++    asm volatile("cp.async.bulk.tensor.2d.shared::cta.global.tile.mbarrier::complete_tx::bytes.L2::cache_hint [%0], [%1, {%2, %3}], [%4], %5;"
++                 ::"r"(smem_u32(dst)), "l"(reinterpret_cast<uint64_t>(map)), "r"(x), "r"(y), "r"(smem_u32(bar)), "l"(policy)
+                  : "memory");
+ }
+ __device__ __forceinline__ void tma_3d(void* dst, const CUtensorMap* map, int x, int y, int z, uint64_t* bar) {
+-    asm volatile("cp.async.bulk.tensor.3d.shared::cta.global.tile.mbarrier::complete_tx::bytes [%0], [%1, {%2, %3, %4}], [%5];"
+-                 ::"r"(smem_u32(dst)), "l"(reinterpret_cast<uint64_t>(map)), "r"(x), "r"(y), "r"(z), "r"(smem_u32(bar))
++    const uint64_t policy = hc_evict_first_policy();
++    asm volatile("cp.async.bulk.tensor.3d.shared::cta.global.tile.mbarrier::complete_tx::bytes.L2::cache_hint [%0], [%1, {%2, %3, %4}], [%5], %6;"
++                 ::"r"(smem_u32(dst)), "l"(reinterpret_cast<uint64_t>(map)), "r"(x), "r"(y), "r"(z), "r"(smem_u32(bar)), "l"(policy)
+                  : "memory");
+ }
+ __device__ __forceinline__ void tma_4d(void* dst, const CUtensorMap* map, int x, int y, int z, int w, uint64_t* bar) {
+-    asm volatile("cp.async.bulk.tensor.4d.shared::cta.global.tile.mbarrier::complete_tx::bytes [%0], [%1, {%2, %3, %4, %5}], [%6];"
+-                 ::"r"(smem_u32(dst)), "l"(reinterpret_cast<uint64_t>(map)), "r"(x), "r"(y), "r"(z), "r"(w), "r"(smem_u32(bar))
++    const uint64_t policy = hc_evict_first_policy();
++    asm volatile("cp.async.bulk.tensor.4d.shared::cta.global.tile.mbarrier::complete_tx::bytes.L2::cache_hint [%0], [%1, {%2, %3, %4, %5}], [%6], %7;"
++                 ::"r"(smem_u32(dst)), "l"(reinterpret_cast<uint64_t>(map)), "r"(x), "r"(y), "r"(z), "r"(w), "r"(smem_u32(bar)), "l"(policy)
+                  : "memory");
+ }
+ __device__ __forceinline__ void prefetch_l2(const void* p, size_t bytes) {   // 16-byte aligned, multiple of 16
 diff --git a/src/models/qwen4exp/kernels/q80_vhead.cu b/src/models/qwen4exp/kernels/q80_vhead.cu
 index d8d488c36..11fe072b2 100644
 --- a/src/models/qwen4exp/kernels/q80_vhead.cu
@@ -2448,6 +3261,648 @@ index d8d488c36..11fe072b2 100644
 +}
 +
  }  // namespace basalt::kernels
+diff --git a/src/models/qwen4exp/load/dense_i8.cpp b/src/models/qwen4exp/load/dense_i8.cpp
+index 9504ca583..6cab6ba7e 100644
+--- a/src/models/qwen4exp/load/dense_i8.cpp
++++ b/src/models/qwen4exp/load/dense_i8.cpp
+@@ -1,21 +1,215 @@
+ // src/models/qwen4exp/load/dense_i8.cpp - see dense_i8.hpp.
+ #include "dense_i8.hpp"
+ 
++#include "basalt/artifact/gguf_reader.hpp"
+ #include "basalt/core/loader.hpp"
+ #include "basalt/core/weights.hpp"
+ #include "basalt/kernels/native_mmvq.hpp"
+ #include "basalt/models/qwen4exp/decode/native_dense.hpp"
+ 
++#include <algorithm>
++#include <atomic>
++#include <cmath>
++#include <cstring>
++#include <sstream>
++#include <thread>
++
+ namespace basalt::models::qwen4exp {
+ 
++namespace {
++inline float f16_to_f32_i8(uint16_t h) {
++    const uint32_t s = (uint32_t) (h & 0x8000u) << 16;
++    const uint32_t e = (h >> 10) & 0x1Fu;
++    uint32_t m = h & 0x3FFu;
++    uint32_t u = 0;
++    if (e == 0) {
++        if (m == 0) u = s;
++        else {
++            int exp = -14;
++            while ((m & 0x400u) == 0) { m <<= 1; --exp; }
++            u = s | ((uint32_t) (exp + 127) << 23) | ((m & 0x3FFu) << 13);
++        }
++    } else if (e == 31) {
++        u = s | 0x7F800000u | (m << 13);
++    } else {
++        u = s | ((e + 112u) << 23) | (m << 13);
++    }
++    float f;
++    std::memcpy(&f, &u, sizeof f);
++    return f;
++}
++
++inline void quantize_row_i8(const float* row, uint64_t in, int8_t* dst, float& out_scale) {
++    float amax = 0.0f;
++    for (uint64_t c = 0; c < in; ++c) {
++        const float av = std::fabs(row[c]);
++        if (av > amax) amax = av;
++    }
++    const float sc = amax / 127.0f;
++    out_scale = sc;
++    if (sc > 0.0f) {
++        const float inv = 1.0f / sc;
++        for (uint64_t c = 0; c < in; ++c) {
++            int q = (int) std::nearbyintf(row[c] * inv);
++            if (q > 127) q = 127;
++            else if (q < -127) q = -127;
++            dst[c] = (int8_t) q;
++        }
++    } else {
++        std::memset(dst, 0, (size_t) in);
++    }
++}
++
++void dequant_q6k_row(const uint8_t* src, uint64_t in, float* dst) {
++    const uint64_t nb = in / 256;
++    for (uint64_t b = 0; b < nb; ++b) {
++        const uint8_t* bp = src + b * 210;
++        const uint8_t* ql = bp;
++        const uint8_t* qh = bp + 128;
++        const int8_t* sc = reinterpret_cast<const int8_t*>(bp + 192);
++        uint16_t d16;
++        std::memcpy(&d16, bp + 208, 2);
++        const float d = f16_to_f32_i8(d16);
++        float* y = dst + b * 256;
++        for (int n = 0; n < 256; n += 128) {
++            for (int l = 0; l < 32; ++l) {
++                const int is = l >> 4;
++                const int q1 = ((int) (ql[l] & 0x0Fu) | (((int) (qh[l] >> 0) & 3) << 4)) - 32;
++                const int q2 = ((int) (ql[l + 32] & 0x0Fu) | (((int) (qh[l] >> 2) & 3) << 4)) - 32;
++                const int q3 = ((int) (ql[l] >> 4) | (((int) (qh[l] >> 4) & 3) << 4)) - 32;
++                const int q4 = ((int) (ql[l + 32] >> 4) | (((int) (qh[l] >> 6) & 3) << 4)) - 32;
++                y[l + 0] = d * (float) sc[is + 0] * (float) q1;
++                y[l + 32] = d * (float) sc[is + 2] * (float) q2;
++                y[l + 64] = d * (float) sc[is + 4] * (float) q3;
++                y[l + 96] = d * (float) sc[is + 6] * (float) q4;
++            }
++            y += 128;
++            ql += 64;
++            qh += 32;
++            sc += 8;
++        }
++    }
++}
++}  // namespace
++
++bool DenseI8::synth_from_pack(const std::vector<std::string>& shards, const basalt::core::ModelSources& srcs,
++                              const std::set<std::string>& index_names, std::string& err) {
++    t_.clear();
++    section_.clear();
++    if (shards.empty()) { err = "dense_i8 synth: no shards"; return false; }
++    struct Job {
++        std::string name;
++        basalt::core::FileRange fr;
++        uint64_t in = 0, out = 0;
++        int kind = 0;   // 14 = Q6_K, 4 = BF16
++    };
++    std::vector<Job> jobs;
++    try {
++        const basalt::GgufFile gguf(shards.front());
++        for (const auto& t : gguf.tensors()) {
++            if (!index_names.count(t.name) || !basalt::core::NativeDense::projection_name(t.name)) continue;
++            if ((int) t.type != 14 || t.shape.size() != 2) continue;
++            const uint64_t in = t.shape[0], out = t.shape[1];
++            if (in == 0 || out == 0 || in % 256 != 0 || out % 128 != 0) continue;
++            const uint64_t bytes = basalt::kernels::native_mmvq_weight_bytes(14, (int) in, (int) out);
++            jobs.push_back(Job{t.name, basalt::core::FileRange(gguf.path(), gguf.data_start() + t.offset, bytes), in, out, 14});
++        }
++    } catch (const std::exception& e) {
++        err = std::string("dense_i8 synth: ") + e.what();
++        return false;
++    }
++    if (!srcs.dense.empty() && !srcs.dense_index.empty()) {
++        std::vector<uint8_t> idx_bytes;
++        if (basalt::core::read_range(srcs.dense_index, idx_bytes, err)) {
++            std::istringstream iss(std::string(idx_bytes.begin(), idx_bytes.end()));
++            std::string line;
++            while (std::getline(iss, line)) {
++                if (line.empty() || line[0] == '#') continue;
++                std::istringstream ls(line);
++                std::string name;
++                int file_id = -1, kind = -1;
++                uint64_t src_off = 0, src_bytes = 0, dst_off = 0, dst_bytes = 0, cols = 0, rows = 0;
++                if (!(ls >> name >> file_id >> kind >> src_off >> src_bytes >> dst_off >> dst_bytes >> cols >> rows)) continue;
++                if (!name.ends_with(".indexer.q_proj.weight") && !name.ends_with(".indexer.k_proj.weight")) continue;
++                if (file_id != 0 || kind != 4 || cols % 128 != 0 || rows % 128 != 0 || src_bytes != cols * rows * 2ull) continue;
++                jobs.push_back(Job{name, basalt::core::FileRange(srcs.dense.path, srcs.dense.offset + src_off, src_bytes), cols, rows, 4});
++            }
++        }
++    }
++    if (jobs.empty()) { err = "dense_i8 synth: no eligible Q6_K dense projections found"; return false; }
++    std::vector<Tensor> out_t(jobs.size());
++    std::atomic<size_t> next{0};
++    std::atomic<bool> failed{false};
++    std::string fail_err;
++    const unsigned n_threads = std::max(1u, std::min<unsigned>(16u, std::min<unsigned>((unsigned) jobs.size(),
++                                                                                        std::thread::hardware_concurrency())));
++    std::vector<std::thread> workers;
++    workers.reserve(n_threads);
++    for (unsigned ti = 0; ti < n_threads; ++ti) {
++        workers.emplace_back([&] {
++            std::vector<uint8_t> raw;
++            std::vector<float> row;
++            while (!failed.load(std::memory_order_relaxed)) {
++                const size_t i = next.fetch_add(1, std::memory_order_relaxed);
++                if (i >= jobs.size()) break;
++                const Job& j = jobs[i];
++                raw.resize((size_t) j.fr.bytes);
++                std::string lerr;
++                if (!basalt::core::read_range_at(j.fr, 0, raw.data(), j.fr.bytes, lerr)) {
++                    if (!failed.exchange(true)) fail_err = lerr;
++                    break;
++                }
++                Tensor t;
++                t.name = j.name;
++                t.layer = layer_of(j.name);
++                t.in = j.in;
++                t.out = j.out;
++                t.mem_codes.resize((size_t) j.in * (size_t) j.out);
++                t.mem_scales.resize((size_t) j.out);
++                row.resize((size_t) j.in);
++                if (j.kind == 14) {
++                    const size_t rbytes = (size_t) (j.in / 256) * 210;
++                    for (uint64_t r = 0; r < j.out; ++r) {
++                        dequant_q6k_row(raw.data() + (size_t) r * rbytes, j.in, row.data());
++                        quantize_row_i8(row.data(), j.in, t.mem_codes.data() + (size_t) r * (size_t) j.in, t.mem_scales[(size_t) r]);
++                    }
++                } else {
++                    const uint16_t* w16 = reinterpret_cast<const uint16_t*>(raw.data());
++                    for (uint64_t r = 0; r < j.out; ++r) {
++                        const uint16_t* wr = w16 + (size_t) r * (size_t) j.in;
++                        for (uint64_t c = 0; c < j.in; ++c) {
++                            const uint32_t u = (uint32_t) wr[c] << 16;
++                            std::memcpy(&row[(size_t) c], &u, 4);
++                        }
++                        quantize_row_i8(row.data(), j.in, t.mem_codes.data() + (size_t) r * (size_t) j.in, t.mem_scales[(size_t) r]);
++                    }
++                }
++                out_t[i] = std::move(t);
++            }
++        });
++    }
++    for (auto& w : workers) w.join();
++    if (failed.load()) {
++        err = fail_err.empty() ? "dense_i8 synth: read failed" : fail_err;
++        return false;
++    }
++    t_ = std::move(out_t);
++    return true;
++}
++
+ bool DenseI8::place(const basalt::core::ModelFile& mf, basalt::core::WeightTable& wt, uint8_t* block, int64_t lb, int64_t le,
+                     bool outside, int dev, void* q8_1, basalt::core::LoadPlan& reads, std::string& err) const {
+-    const basalt::core::FileRange r = mf.range(section_);
+-    if (r.empty()) {
+-        err = "dense_i8: the pack has no " + section_ + " section";
+-        return false;
++    int file = -1;
++    uint64_t sec_off = 0;
++    if (!section_.empty()) {
++        const basalt::core::FileRange r = mf.range(section_);
++        if (r.empty()) {
++            err = "dense_i8: the pack has no " + section_ + " section";
++            return false;
++        }
++        file = reads.file(r.path);
++        sec_off = r.offset;
+     }
+-    const int file = reads.file(r.path);
+     for (const Placed& p : place_plan(lb, le, outside)) {
+         const Tensor& t = *p.t;
+         const basalt::core::WeightRef* ref = wt.find(t.name);
+@@ -31,20 +225,33 @@ bool DenseI8::place(const basalt::core::ModelFile& mf, basalt::core::WeightTable
+         uint8_t* codes = block + p.at;
+         uint8_t* scales = codes + t.codes_bytes();
+         basalt::core::LoadItem c;
+-        c.file = file;
+-        c.off = r.offset + t.offset;
+         c.bytes = t.in * t.out;
+         c.dev = codes;
+         c.device = dev;
+-        reads.add(c);
+-        basalt::core::LoadItem sc = c;
+-        sc.off = r.offset + t.scales_offset;
++        basalt::core::LoadItem sc;
+         sc.bytes = t.out * 4;
+         sc.dev = scales;
++        sc.device = dev;
++        if (!t.mem_codes.empty()) {
++            c.from = reinterpret_cast<const uint8_t*>(t.mem_codes.data());
++            sc.from = reinterpret_cast<const uint8_t*>(t.mem_scales.data());
++        } else {
++            if (file < 0) {
++                err = "dense_i8: " + t.name + " has neither synthesized bytes nor a section";
++                return false;
++            }
++            c.file = file;
++            c.off = sec_off + t.offset;
++            sc.file = file;
++            sc.off = sec_off + t.scales_offset;
++        }
++        reads.add(c);
+         reads.add(sc);
+         wt.set_i8(t.name, codes, scales);
+-        // decode reads the same copy as a native matrix of the int8-row form, the scales right after the codes
+-        if (q8_1 != nullptr && basalt::core::NativeDense::projection_name(t.name) &&
++        // decode reads the same copy as a native matrix of the int8-row form ONLY when GGUF blocks were not kept
++        // (dual-precision prefill-only mode keeps compact 6.56 bpw Q6_K for bandwidth-bound decode while prefill uses
++        // INT8 Tensor Core i8_multi).
++        if (q8_1 != nullptr && ref->native_data == nullptr && basalt::core::NativeDense::projection_name(t.name) &&
+             !wt.set_native(t.name, codes, basalt::kernels::kNativeI8Row, q8_1)) {
+             err = "dense_i8: " + t.name + " also has GGUF blocks loaded";
+             return false;
+diff --git a/src/models/qwen4exp/load/dense_i8.hpp b/src/models/qwen4exp/load/dense_i8.hpp
+index bf00106bb..de18be0ca 100644
+--- a/src/models/qwen4exp/load/dense_i8.hpp
++++ b/src/models/qwen4exp/load/dense_i8.hpp
+@@ -26,6 +26,8 @@ public:
+         int64_t layer = -1;                 ///< its blk.N; -1: outside every layer
+         uint64_t offset = 0, scales_offset = 0;   ///< in the section
+         uint64_t in = 0, out = 0;
++        mutable std::vector<int8_t> mem_codes;    ///< synthesized in-memory int8 codes [out][in]
++        mutable std::vector<float> mem_scales;    ///< synthesized in-memory fp32 row scales [out]
+         uint64_t codes_bytes() const { return (in * out + kAlign - 1) / kAlign * kAlign; }
+         uint64_t scales_bytes() const { return (out * 4 + kAlign - 1) / kAlign * kAlign; }
+         uint64_t bytes() const { return codes_bytes() + scales_bytes(); }
+@@ -77,6 +79,17 @@ public:
+     }
+ 
+     bool empty() const { return t_.empty(); }
++    /// Synthesizes dense_i8 in-memory from Q6_K GGUF projections + BF16 indexer projections when a legacy 2048-wide
++    /// A3B pack lacks a dense_i8 section.
++    bool synth_from_pack(const std::vector<std::string>& shards, const basalt::core::ModelSources& srcs,
++                         const std::set<std::string>& index_names, std::string& err);
++    /// Releases host-side synthesized buffers after GPU upload (keeps metadata).
++    void release_host() const {
++        for (const Tensor& t : t_) {
++            std::vector<int8_t>().swap(t.mem_codes);
++            std::vector<float>().swap(t.mem_scales);
++        }
++    }
+     const std::string& section() const { return section_; }
+     const std::vector<Tensor>& tensors() const { return t_; }
+ 
+diff --git a/src/models/qwen4exp/load/engine_run.cpp b/src/models/qwen4exp/load/engine_run.cpp
+index 5e4df3183..5c7bf5975 100644
+--- a/src/models/qwen4exp/load/engine_run.cpp
++++ b/src/models/qwen4exp/load/engine_run.cpp
+@@ -63,8 +63,19 @@ int run_engine(Options& o, std::vector<program::GpuCard>& chosen_cards) {
+             }
+         }
+         // the hyper-connection matrices' copies: the 2048-wide shape's FP8 rows (hc_fp8, their only form), else the
+-        // 8-bit copies (hc8)
++        // 8-bit copies (hc8). Legacy packs with hc8 stay bit-exact on Q8_0 hc8 by default; --exp hc_fp8_synth=1
++        // optionally synthesizes hc_fp8 from BF16 dense for experimental FP8 TMA decode/prefill.
+         if (!basalt::core::hc_fp8_read(model_file, merr)) return fatal_start_error(o.model + ": " + merr);
++        if (!basalt::core::hc_fp8_loaded() && a3b_pack && basalt::core::exp_flag("hc_fp8_synth", 0) != 0) {
++            std::string serr;
++            if (basalt::core::hc_fp8_synth_from_dense(srcs, serr)) {
++                basalt::log::info("basalt hc_fp8", "synthesized %zu FP8 hyper-connection matrices from BF16 dense (%.0f MiB VRAM)",
++                                  basalt::core::hc_fp8_all().size(),
++                                  (double) basalt::core::hc_fp8_bytes(0, 10000) / 1048576.0);
++            } else {
++                basalt::log::warn("basalt hc_fp8", "on-the-fly synthesis skipped (%s); falling back to hc8", serr.c_str());
++            }
++        }
+         const bool hc_fp8 = basalt::core::hc_fp8_loaded();
+         if (srcs.dense.empty() || srcs.dense_index.empty() || (!hc_fp8 && srcs.hc8.empty()) ||
+             (!dense_pack && (srcs.experts.empty() || srcs.experts_layout.empty()))) {
+@@ -160,6 +171,34 @@ int run_engine(Options& o, std::vector<program::GpuCard>& chosen_cards) {
+         for_each_index_name(pack_files.index, [&](const std::string& n) { index_names.insert(n); });
+         std::string i8err;
+         if (!dense_i8.open(model_file.meta().get("dense_i8"), index_names, i8err)) return fatal_start_error(o.model + ": " + i8err);
++        // Dual-precision dense_i8_synth:
++        //   0 = off (Q6_K for both prefill and decode)
++        //   1 = prefill-only (default when batch <= 4: keeps 6.56 bpw Q6_K for decode + INT8 Tensor Core i8_multi for prefill)
++        //   2 = replace Q6_K for both prefill and decode (saves ~1.1 GiB VRAM vs mode 1)
++        const int di_mode = (int) basalt::core::exp_flag("dense_i8_synth", o.batch <= 4 ? 1 : 0);
++        if (dense_i8.empty() && a3b_pack && di_mode > 0) {
++            if (dense_i8.synth_from_pack(o.native_shards, srcs, index_names, i8err)) {
++                std::set<std::string> synth_names;
++                for (const auto& t : dense_i8.tensors()) synth_names.insert(t.name);
++                const auto sholds = [&](const char* tail) {
++                    for (const std::string& n : synth_names)
++                        if (n.ends_with(tail)) return true;
++                    return false;
++                };
++                o.native_dense = !sholds("attn_output.weight") && !sholds("ssm_out.weight");
++                if (di_mode >= 2) {
++                    basalt::core::NativeDense::set_served_elsewhere(std::move(synth_names));
++                } else if (!o.native_dense) {
++                    o.native_dense_dual = true;
++                }
++                basalt::log::info("basalt dense_i8", "synthesized %zu int8 dense projections (%s, %.0f MiB VRAM)",
++                                  dense_i8.tensors().size(),
++                                  di_mode >= 2 ? "prefill+decode" : "long-prefill i8 + exact Q6_K short-prefill/decode",
++                                  (double) dense_i8.bytes(0, 10000, true) / 1048576.0);
++            } else {
++                basalt::log::warn("basalt dense_i8", "on-the-fly synthesis skipped (%s); keeping Q6_K", i8err.c_str());
++            }
++        }
+     }
+     // ---- two or more cards: what they do together is the user's gpu-mode (one card: nothing to choose, and no other card is
+     // touched). Peer: the cards after the main one hold the expert tier and read prompt stages; split: they run the later
+diff --git a/src/models/qwen4exp/load/layer_plan.cpp b/src/models/qwen4exp/load/layer_plan.cpp
+index 4fa4592b5..d61c4cbe9 100644
+--- a/src/models/qwen4exp/load/layer_plan.cpp
++++ b/src/models/qwen4exp/load/layer_plan.cpp
+@@ -103,6 +103,11 @@ int layer_plan(Context& context) {
+             if (blk || n == "output_hc_down.weight" || n == "output_hc_up.weight") hc8_names.insert(n);
+         });
+         for (const std::string& n : hc8_names) skip.insert(n);
++    } else if (basalt::core::hc_fp8_loaded()) {
++        // When hc_fp8 was synthesized from a legacy pack's BF16 dense section, skip those BF16 matrices in the arena.
++        for_each_index_name(pack_files.index, [&](const std::string& n) {
++            if (basalt::core::hc_fp8_all().count(n) != 0) skip.insert(n);
++        });
+     }
+     uint64_t pool_bytes = 0;
+     if (!basalt::core::WeightTable::pool_bytes(pack_files, pool_bytes, err, skip.empty() ? nullptr : &skip)) {
+diff --git a/src/models/qwen4exp/load/model.cpp b/src/models/qwen4exp/load/model.cpp
+index 3ca576e3e..a5aafeafc 100644
+--- a/src/models/qwen4exp/load/model.cpp
++++ b/src/models/qwen4exp/load/model.cpp
+@@ -34,6 +34,7 @@ int model(Context& context) {
+                 }
+                 select_shape(g);
+                 g.native_dense = o.native_dense;
++                g.native_dense_dual = o.native_dense_dual;
+                 g.hc_bf16 = o.hc_bf16;
+                 K = g.n_expert_used;
+                 keys = basalt::model::rope_keys(model_gguf, "qwen4exp");
+diff --git a/src/models/qwen4exp/load/weights.cpp b/src/models/qwen4exp/load/weights.cpp
+index 4772ad7a4..b5ff49f92 100644
+--- a/src/models/qwen4exp/load/weights.cpp
++++ b/src/models/qwen4exp/load/weights.cpp
+@@ -125,6 +125,8 @@ int weights(Context& context) {
+     // the 2048-wide shape's hyper-connection down and up matrices: the pack's FP8 copies, their only form
+     if (basalt::core::hc_fp8_loaded() && !basalt::core::hc_fp8_place(wt, 0, i8_hi, nullptr, *context.reads, err))
+         return fatal_start_error(err);
++    if (basalt::core::hc_fp8_loaded())
++        context.after->push_back([](std::string&) { basalt::core::hc_fp8_release_host(); return true; });
+     // every tensor's shape and engine form against what the kernels read (skipped rows keep their metadata)
+     if (!basalt::core::check_all(wt, g, err)) {
+         return fatal_start_error(o.model + ": " + err);
+@@ -185,6 +187,7 @@ int weights(Context& context) {
+             basalt::log::error("basalt generate", "%s", err.c_str());
+             return 1;
+         }
++        context.after->push_back([&dense_i8](std::string&) { dense_i8.release_host(); return true; });
+         basalt::log::info("basalt generate", "dense_i8: %.0f MiB of int8 projections", (double) bytes / 1048576.0);
+     }
+ 
+diff --git a/src/models/qwen4exp/prefill/common.hpp b/src/models/qwen4exp/prefill/common.hpp
+index aaa9069af..e63a5678c 100644
+--- a/src/models/qwen4exp/prefill/common.hpp
++++ b/src/models/qwen4exp/prefill/common.hpp
+@@ -4,6 +4,7 @@
+ 
+ #include "tap.hpp"
+ 
++#include "basalt/core/diag.hpp"
+ #include "basalt/models/qwen4exp/prefill/prefill.hpp"
+ #include "basalt/kernels/cpu/expert_layout.hpp"
+ #include "basalt/models/qwen4exp/geometry.hpp"
+@@ -93,10 +94,17 @@ struct DenseOut {
+ /// (`native`: ModelGeometry::native_dense, set at load from the pack's sections).  int8 copies (WeightRef::i8, the
+ /// dense_i8 section): X rounded once and one launch (X null: the bound plane already holds it).  Native GGUF blocks
+ /// (Q6_K, Q8_0): each weight dequantized to FP16 against X.  False (nothing run, err set) when a weight lacks that form.
++inline bool prefill_use_native(const core::ModelGeometry& g, int64_t T) {
++    if (g.native_dense) return true;
++    if (!g.native_dense_dual) return false;
++    static const int64_t min_i8_t = basalt::core::exp_flag("dense_i8_min_t", 512);
++    return T <= min_i8_t;
++}
++inline bool prefill_has_native(const core::ModelGeometry& g) { return g.native_dense || g.native_dense_dual; }
+ bool dense_proj(Gemm& gm, bool native, const core::LayerView& v, const uint16_t* X, int64_t T,
+                 std::initializer_list<DenseOut> outs, std::string& err,
+                 prefill::i8::Epilogue epi = prefill::i8::Epilogue::Store);
+ bool bf16_proj(Gemm& gm, const core::WeightRef* w, const uint16_t* X, float* Y, int64_t T, const std::string& name,
+-               std::string& err, int64_t ld = 0);
++               std::string& err, int64_t ld = 0, bool force_bf16 = false);
+ extern double g_pinned_share;
+ }  // namespace basalt::prefill::detail
+diff --git a/src/models/qwen4exp/prefill/gdn.cpp b/src/models/qwen4exp/prefill/gdn.cpp
+index c65850e42..39aabf484 100644
+--- a/src/models/qwen4exp/prefill/gdn.cpp
++++ b/src/models/qwen4exp/prefill/gdn.cpp
+@@ -19,7 +19,8 @@ bool Prefill::Run::Chunk::gdn(const core::LayerView& v) {
+     float* state = ss.gdn_state + (size_t) (gdn_index - ss.gdn_ord0) * gdn_floats;
+     float* conv = state + (uint64_t) g.ssm_state_size * g.ssm_v_heads * g.ssm_state_size;
+     // qkv and z leave the product as BF16 rows (the int8 tensor cores' or, for native Q6_K blocks, the FP16 product's)
+-    if (!dense_proj(m.gemm, g.native_dense, v, m.mixed_h, T, {{"attn_qkv.weight", wqkv, m.qkv}, {"attn_gate.weight", wg, m.z}},
++    const bool use_native = prefill_use_native(g, T);
++    if (!dense_proj(m.gemm, use_native, v, m.mixed_h, T, {{"attn_qkv.weight", wqkv, m.qkv}, {"attn_gate.weight", wg, m.z}},
+                     err, i8::Epilogue::StoreBF16))
+         return false;
+     if (wa->i8 == nullptr && wb->i8 == nullptr && wa->kind == core::WeightKind::Bf16InF32 &&
+@@ -35,7 +36,7 @@ bool Prefill::Run::Chunk::gdn(const core::LayerView& v) {
+     gdn_gates(m.ab, (const float*) wdt->data, (const float*) wsa->data, m.gate, m.beta, T, m.cs, (int) HV);
+     const basalt::kernels::GdnGate act = g.gdn_gate_silu ? basalt::kernels::GdnGate::Silu : basalt::kernels::GdnGate::Sigmoid;
+     const int64_t K = HV * g.ssm_state_size;
+-    if (!g.native_dense) {
++    if (!use_native) {
+         // the norm writes ssm_out's int8 activations into the bound plane
+         void* plane = m.gemm.i8_plane();
+         gdn_recurrence_bf16(state, conv, m.qkv, (const float*) wc->data, m.gate, m.beta, m.z, (const float*) wnm->data, EPS,
+diff --git a/src/models/qwen4exp/prefill/layer.cpp b/src/models/qwen4exp/prefill/layer.cpp
+index a8f945926..3581c5252 100644
+--- a/src/models/qwen4exp/prefill/layer.cpp
++++ b/src/models/qwen4exp/prefill/layer.cpp
+@@ -112,7 +112,7 @@ bool Prefill::Run::Chunk::layer(int64_t l) {
+         // the FP32 rows: the taps, and the BF16 path's FFN half; the int8 path's FFN half reads mixed_h (m.mixed32())
+         float* mixed32 = tap < 0 ? nullptr : m.mixed;
+         m.mixed32_ok = mixed32 != nullptr;
+-        uint16_t* const mixed_bf = half == 0 && core::is_qsa_layer(g, l) && qsa_reads_fp16_only(v) ? nullptr : m.mixed_bf;
++        uint16_t* const mixed_bf = half == 0 && core::is_qsa_layer(g, l) && !prefill_use_native(g, T) && qsa_reads_fp16_only(v) ? nullptr : m.mixed_bf;
+         if (bf)
+             up_mix(m.gemm, (const uint16_t*) wu->data, m.lo16, m.gated, (const uint16_t*) m.Rb, m.grs,
+                    (const float*) wn->data, mixed32, mixed_bf, m.mixed_h, T, m.cs);
+diff --git a/src/models/qwen4exp/prefill/layout.cpp b/src/models/qwen4exp/prefill/layout.cpp
+index 04e9e1cb1..3a7f52d1c 100644
+--- a/src/models/qwen4exp/prefill/layout.cpp
++++ b/src/models/qwen4exp/prefill/layout.cpp
+@@ -398,9 +398,10 @@ bool Prefill::carve(size_t T, void* alloc) {
+     m.mixed_h = o.take<uint16_t>(T * N, ok); m.bo = o.take<uint16_t>(T * N, ok);
+     m.steps_dev = o.take<int32_t>(T * basalt::kernels::kStepCount, ok);
+     // the int8 image of a product's activations (prefill/i8_gemm.hpp), as wide as the widest product input
+-    m.act_i8 = o.take<uint8_t>(act_plane_bytes(T, m.g->native_dense), ok);
+-    m.gemm.bind_i8(m.act_i8, act_plane_bytes(T, m.g->native_dense));
+-    if (m.g->native_dense) {   // native GGUF blocks' FP32 products, rounded to BF16 rows
++    const bool has_native = prefill_has_native(*m.g);
++    m.act_i8 = o.take<uint8_t>(act_plane_bytes(T, has_native), ok);
++    m.gemm.bind_i8(m.act_i8, act_plane_bytes(T, has_native));
++    if (has_native) {   // native GGUF blocks' FP32 products, rounded to BF16 rows
+         m.nat = o.take<float>(native_floats(), ok);
+         m.gemm.bind_native(m.nat, (int64_t) native_floats());
+     }
+@@ -419,7 +420,7 @@ bool Prefill::carve(size_t T, void* alloc) {
+         // the indexer's scores take as many queries a call as the region holds anyway (at least 256, at most 4096):
+         // fuller grids for the scorer and the top-k, no extra memory; the ids do not depend on the batch
+         const uint64_t moe_bytes = moe_set_bytes(T, m.g->n_expert, fz, fp4_fz);
+-        const uint64_t others = std::max({gdn_set_bytes(T, m.g->native_dense), moe_bytes, hc_set_bytes(T, m.g->hc_bf16, moe_bytes)});
++        const uint64_t others = std::max({gdn_set_bytes(T, has_native), moe_bytes, hc_set_bytes(T, m.g->hc_bf16, moe_bytes)});
+         m.sel_batch = 256;
+         while (m.sel_batch * 2 <= std::min<int64_t>(4096, ((int64_t) T + 255) / 256 * 256) &&
+                qsa_set_bytes(T, m.cap, m.max_blocks, m.sel_batch * 2, m.attn_batch, s, m.qsa_bf16) <= others)
+@@ -450,7 +451,7 @@ bool Prefill::carve(size_t T, void* alloc) {
+         m.qkv = a.take<uint16_t>(T * C, ok); m.z = a.take<uint16_t>(T * ZV, ok); m.ab = a.take<float>(T * 2 * HV, ok);
+         m.gate = a.take<float>(T * HV, ok); m.beta = a.take<float>(T * HV, ok); m.gdn_work = a.take<uint8_t>(gdn_work_bytes((int64_t) T, (int) HV), ok);
+         m.y = a.take<uint16_t>(T * ZV, ok);
+-        if (m.g->native_dense) m.yn = a.take<uint16_t>(T * ZV, ok);
++        if (has_native) m.yn = a.take<uint16_t>(T * ZV, ok);
+         Alloc b;
+         b.base = base; b.cap = region; b.owned = &m.owned;
+         if (m.qsa_bf16) {
+@@ -572,15 +573,16 @@ uint64_t Prefill::bytes_needed(const core::ModelGeometry& g, const core::Session
+     f(T * D);
+     f(T * HC); f(T * HC); f(T * N); o.take<uint16_t>(T * N, ok); o.take<uint16_t>(T * N, ok); o.take<uint16_t>(T * N, ok);
+     o.take<int32_t>(T * basalt::kernels::kStepCount, ok);
+-    o.take<uint8_t>(act_plane_bytes(T, g.native_dense), ok);
+-    if (g.native_dense) f(native_floats());
++    const bool has_native = prefill_has_native(g);
++    o.take<uint8_t>(act_plane_bytes(T, has_native), ok);
++    if (has_native) f(native_floats());
+     basalt::kernels::QsaShapes s = basalt::kernels::qsa_real_shapes();
+     s.n_head = g.n_head; s.n_head_kv = g.n_head_kv; s.head_dim = g.head_dim; s.idx_n_head = g.idx_q_heads;
+     s.idx_dim = g.idx_key_dim;
+     s.idx_top_k = g.idx_top_k; s.idx_block = g.idx_block; s.n_rot = g.n_rot;
+     const int64_t cap = basalt::kernels::qsa_selection_width(basalt::kernels::kTopkMaxCells, s);
+     const int64_t max_blocks = ss.qsa_states[ss.qsa_primary()].max_cells / s.idx_block + 2;
+-    o.take<uint8_t>((size_t) std::max({gdn_set_bytes(T, g.native_dense), qsa_set_bytes(T, cap, max_blocks, 256, 32, s, qsa_bf16_layout(ss, s, cap)),
++    o.take<uint8_t>((size_t) std::max({gdn_set_bytes(T, has_native), qsa_set_bytes(T, cap, max_blocks, 256, 32, s, qsa_bf16_layout(ss, s, cap)),
+                                        moe_set_bytes(T, g.n_expert, fused_layout(T, true), fp4_fused_layout(T, true)),
+                                        hc_set_bytes(T, g.hc_bf16, moe_set_bytes(T, g.n_expert, fused_layout(T, true), fp4_fused_layout(T, true)))}), ok);
+     for (int i = 0; i < DQ; ++i) { o.take<uint16_t>(2 * FF * N, ok); o.take<uint16_t>(N * FF, ok); }
+diff --git a/src/models/qwen4exp/prefill/projection.cpp b/src/models/qwen4exp/prefill/projection.cpp
+index d1c837f94..77cf42d0f 100644
+--- a/src/models/qwen4exp/prefill/projection.cpp
++++ b/src/models/qwen4exp/prefill/projection.cpp
+@@ -80,8 +80,8 @@ bool dense_proj(Gemm& gm, bool native, const core::LayerView& v, const uint16_t*
+     return true;
+ }
+ bool bf16_proj(Gemm& gm, const core::WeightRef* w, const uint16_t* X, float* Y, int64_t T, const std::string& name,
+-               std::string& err, int64_t ldy) {
+-    if (w->i8 != nullptr) {
++               std::string& err, int64_t ldy, bool force_bf16) {
++    if (!force_bf16 && w->i8 != nullptr) {
+         gm.i8(X, 2, w->i8, w->i8_scales, Y, T, w->ne1, w->ne0, ldy);
+         return true;
+     }
+diff --git a/src/models/qwen4exp/prefill/qsa.cpp b/src/models/qwen4exp/prefill/qsa.cpp
+index da4b23bb3..9e9a5b14c 100644
+--- a/src/models/qwen4exp/prefill/qsa.cpp
++++ b/src/models/qwen4exp/prefill/qsa.cpp
+@@ -39,30 +39,31 @@ bool Prefill::Run::Chunk::qsa(const core::LayerView& v) {
+                           *wikn = need(v, "indexer.k_norm.weight", err);
+     if (!wq || !wk || !wv || !wo || !wik || !wiq || !wqn || !wkn || !wiqn || !wikn) return false;
+     // the indexer's products read the int8 copies the first product's plane holds, or are BF16 matrices of their own
+-    const bool idx_i8 = wiq->i8 != nullptr && wik->i8 != nullptr;
++    const bool use_native = prefill_use_native(g, T);
++    const bool idx_i8 = !use_native && wiq->i8 != nullptr && wik->i8 != nullptr;
+     auto indexer_bf16 = [&]() {
+-        return bf16_proj(m.gemm, wik, m.mixed_bf, m.idx_raw, T, v.name("indexer.k_proj.weight"), err) &&
+-               bf16_proj(m.gemm, wiq, m.mixed_bf, m.q_idx, T, v.name("indexer.q_proj.weight"), err);
++        return bf16_proj(m.gemm, wik, m.mixed_bf, m.idx_raw, T, v.name("indexer.k_proj.weight"), err, 0, use_native) &&
++               bf16_proj(m.gemm, wiq, m.mixed_bf, m.q_idx, T, v.name("indexer.q_proj.weight"), err, 0, use_native);
+     };
+     if (m.qsa_bf16) {
+         // q_full, K and V leave the product as BF16 rows; the indexer's two products reuse the plane the first one
+         // filled (a native first product fills none: they round the FP16 rows themselves) and stay FP32 (their rows
+         // are small)
+-        if (!dense_proj(m.gemm, g.native_dense, v, m.mixed_h, T, {{"attn_q.weight", wq, m.Qfb}, {"attn_k.weight", wk, m.Kb},
+-                                                                  {"attn_v.weight", wv, m.Vb}}, err, i8::Epilogue::StoreBF16) ||
+-            !(idx_i8 ? dense_proj(m.gemm, false, v, g.native_dense ? m.mixed_h : nullptr, T, {{"indexer.q_proj.weight", wiq, m.q_idx},
++        if (!dense_proj(m.gemm, use_native, v, m.mixed_h, T, {{"attn_q.weight", wq, m.Qfb}, {"attn_k.weight", wk, m.Kb},
++                                                              {"attn_v.weight", wv, m.Vb}}, err, i8::Epilogue::StoreBF16) ||
++            !(idx_i8 ? dense_proj(m.gemm, false, v, use_native ? m.mixed_h : nullptr, T, {{"indexer.q_proj.weight", wiq, m.q_idx},
+                                                                  {"indexer.k_proj.weight", wik, m.idx_raw}}, err)
+                      : indexer_bf16()))
+             return false;
+         norm_rope(m.Kb, 512, 256, m.Kb, 512, 256, (const float*) wkn->data, T, 2, 256, EPS, p0,
+                   basalt::kernels::rope_scaling(), m.cs);
+     } else {
+-        if (idx_i8 && !g.native_dense) {
++        if (idx_i8 && !use_native) {
+             if (!dense_proj(m.gemm, false, v, m.mixed_h, T,
+                             {{"attn_q.weight", wq, m.Qf}, {"attn_k.weight", wk, m.Kc}, {"attn_v.weight", wv, m.Vc},
+                              {"indexer.q_proj.weight", wiq, m.q_idx}, {"indexer.k_proj.weight", wik, m.idx_raw}}, err))
+                 return false;
+-        } else if (!dense_proj(m.gemm, g.native_dense, v, m.mixed_h, T,
++        } else if (!dense_proj(m.gemm, use_native, v, m.mixed_h, T,
+                                {{"attn_q.weight", wq, m.Qf}, {"attn_k.weight", wk, m.Kc}, {"attn_v.weight", wv, m.Vc}}, err) ||
+                    !(idx_i8 ? dense_proj(m.gemm, false, v, m.mixed_h, T, {{"indexer.q_proj.weight", wiq, m.q_idx},
+                                                                           {"indexer.k_proj.weight", wik, m.idx_raw}}, err)
+@@ -265,7 +266,7 @@ bool Prefill::Run::Chunk::qsa(const core::LayerView& v) {
+     // attention kernel's epilogue
+     // 16 query heads (Qwen4-35B-A3B, Qwen4-MoE): the block-union kernel, its unions in m.attn (free on the gated path)
+     // the union path's epilogue also writes the o-projection's int8 activations into the bound plane
+-    void* plane = !g.native_dense ? m.gemm.i8_plane() : nullptr;
++    void* plane = !use_native ? m.gemm.i8_plane() : nullptr;
+     if (m.qsa_bf16 && (!basalt::kernels::qsa_prompt_attn_union_bf16(
+                                                m.qb, pools, m.sel_ids, m.steps_dev, m.cap, s, m.Qfb, m.attn_h, T, m.attn,
+                                                tp_bytes, m.cs, (int8_t*) plane,
+@@ -298,7 +299,7 @@ bool Prefill::Run::Chunk::qsa(const core::LayerView& v) {
+         gate_attn(m.attn, m.Qf, m.attn_h, T, m.cs);
+     }
+     // the o-projection: from the plane the attention filled (rows_i8), else from its FP16 rows
+-    if (!dense_proj(m.gemm, g.native_dense, v, rows_i8 ? nullptr : m.attn_h, T, {{"attn_output.weight", wo, m.bo}}, err,
++    if (!dense_proj(m.gemm, use_native, v, rows_i8 ? nullptr : m.attn_h, T, {{"attn_output.weight", wo, m.bo}}, err,
+                     i8::Epilogue::StoreBF16))
+         return false;
+     ++qsa_index;
+diff --git a/src/models/qwen4exp/prefill/routing.cpp b/src/models/qwen4exp/prefill/routing.cpp
+index b054e6fcb..e19867b66 100644
+--- a/src/models/qwen4exp/prefill/routing.cpp
++++ b/src/models/qwen4exp/prefill/routing.cpp
+@@ -21,10 +21,11 @@ bool Prefill::Run::Chunk::moe(int64_t l, const core::LayerView& v) {
+         const core::WeightRef *wg = need(v, "ffn_gate.weight", err), *wu = need(v, "ffn_up.weight", err),
+                               *wd = need(v, "ffn_down.weight", err);
+         if (!wg || !wu || !wd) return false;
+-        if (!dense_proj(m.gemm, g.native_dense, v, m.mixed_h, T, {{"ffn_gate.weight", wg, m.sgate}, {"ffn_up.weight", wu, m.sup}},
++        const bool use_native = prefill_use_native(g, T);
++        if (!dense_proj(m.gemm, use_native, v, m.mixed_h, T, {{"ffn_gate.weight", wg, m.sgate}, {"ffn_up.weight", wu, m.sup}},
+                         err, i8::Epilogue::StoreBF16))
+             return false;
+-        if (!g.native_dense) {
++        if (!use_native) {
+             swiglu_pair_i8(m.sgate, m.sup, m.gemm.i8_plane(), T, m.cs, g.n_ff);
+             return dense_proj(m.gemm, false, v, nullptr, T, {{"ffn_down.weight", wd, m.bo}}, err, i8::Epilogue::StoreBF16);
+         }
+diff --git a/src/models/qwen4exp/prefill/shared_expert.cpp b/src/models/qwen4exp/prefill/shared_expert.cpp
+index 4896e55ab..e987616c5 100644
+--- a/src/models/qwen4exp/prefill/shared_expert.cpp
++++ b/src/models/qwen4exp/prefill/shared_expert.cpp
+@@ -10,10 +10,11 @@ using namespace detail;
+ bool Prefill::Run::Chunk::shared_expert(const core::LayerView& v, const core::WeightRef* wgi, const core::WeightRef* wsg,
+                                               const core::WeightRef* wsu, const core::WeightRef* wsd, bool gate_done) {
+     // the shared expert and its scalar gate
+-    if (!dense_proj(m.gemm, g.native_dense, v, m.mixed_h, T,
++    const bool use_native = prefill_use_native(g, T);
++    if (!dense_proj(m.gemm, use_native, v, m.mixed_h, T,
+                     {{"ffn_gate_shexp.weight", wsg, m.sgate}, {"ffn_up_shexp.weight", wsu, m.sup}}, err, i8::Epilogue::StoreBF16))
+         return false;
+-    if (!g.native_dense) {
++    if (!use_native) {
+         // the SwiGLU straight into the down product's int8 activations
+         swiglu_pair_i8(m.sgate, m.sup, m.gemm.i8_plane(), T, m.cs);
+         if (!dense_proj(m.gemm, false, v, nullptr, T, {{"ffn_down_shexp.weight", wsd, m.shared}}, err, i8::Epilogue::StoreBF16))
 diff --git a/src/models/qwen4exp/serve/solo.cpp b/src/models/qwen4exp/serve/solo.cpp
 index 623e8aa44..7aa3e645b 100644
 --- a/src/models/qwen4exp/serve/solo.cpp
