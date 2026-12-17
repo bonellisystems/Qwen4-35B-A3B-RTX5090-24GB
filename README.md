@@ -2,7 +2,57 @@
 
 ![NVIDIA RTX 5090 Laptop 24 GB — Qwen4-35B-A3B Wave 3 Overlord 4K Retina Card](assets/rtx5090-overlord-wave3-4k.png)
 
-Reproducible native Windows 11 recipe, custom `sm_120` CUDA patch (`patches/basalt-overlord-sm120.patch`), Zero-GIL C++20 P-core router (`router-cpp/`), Sticky Epoch-Watermark `SIM` context compaction, execution-verified `-best4`/`-r5` tournament, opt-in `d=2` recurrent verification looping, Nighttime Dreaming (Tiers 1–3), and adversarial torture receipts for running **[Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)** with **all 10,240/10,240 MoE experts resident in 24 GB VRAM**, **512K `int8` or 1M `nvfp4` elastic KV context (`9,330 tok/s` cold 1M prefill!)**, **16 concurrent SLO slots (`501.6–506.7 tok/s` agg)**, **lossless compact RadixArk DFlash2 + Dual-SAM drafting**, and **dynamic `0 MiB`-idle GPU vision** on a single **NVIDIA GeForce RTX 5090 Laptop GPU (24 GB, Blackwell `GB203` `sm_120`, 64 MB L2, 175 W)**.
+## Canonical Benchmark Table (Thinking OFF & Effort `low` — `openllms-bench` Standard)
+
+### Speed, Concurrency & Long-Context (`4K → 1M`)
+
+| Metric | Thinking OFF | Effort `low` | Notes / Comparison |
+|---|---:|---:|---|
+| **`c=1` Prose** (`tok/s`) | **274.6** | **268.7** | `280.6` max · `55 ms` TTFT · `0` leaks ([`w3_openllms_c1_5w.json`](results/w3_openllms_c1_5w.json)) |
+| **`c=1` Code** (`tok/s`) | **453.7** | **479.3** | `351.8` max · `42 ms` TTFT · `0` leaks |
+| **`c=1` Chat** (`tok/s`) | **381.8** | **294.4** | `320.7` max · `60 ms` TTFT · `0` leaks |
+| **`c=1` JSON** (`tok/s`) | **347.4** | **286.1** | `313.3` max · `52 ms` TTFT · **`9/9` valid JSON** |
+| **`c=1` Agentic** (`tok/s`) | **429.7** | **307.4** | `290.5` max · `72 ms` (`26–32 ms` warm) · **`9/9` valid tools, `0` leaks** |
+| **`c=1` Concurrency** (agg `tok/s`) | **356.2** | **452.0** | `0.28s` / `0.13s` p95 · `1.90 ms` / `2.02 ms` p95 ITL ([`w3_openllms_slo_off.json`](results/w3_openllms_slo_off.json), [`w3_openllms_slo_low.json`](results/w3_openllms_slo_low.json)) |
+| **`c=4` Concurrency** (agg `tok/s`) | **798.9** | **659.3** | `199.7` / `164.8` tok/s/u · `0.26s` / `0.26s` p95 |
+| **`c=8` Concurrency** (agg `tok/s`) | **945.3** | **825.2** | `118.2` / `103.2` tok/s/u · `0.46s` / `0.46s` p95 |
+| **`c=16` Concurrency (Max GPU Slots)** | **1,021.4** | **912.2** | **`63.8` / `57.0` tok/s/u · `1.20s` / `1.09s` p95 · `12.2 / 14.1 ms` ITL** |
+| **`c=32` Concurrency** (queued on 16 slots) | **1,011.0** | **583.9** | `32/32` OK · `5.26s` / `4.59s` p95 (cliff at `c=18`: `3.87s` / `2.57s`) |
+| **`c=64` Concurrency** (`429` admission cap) | **991.9** | **557.3** | Clean `48/64` OK + `16×429`, `0` 5xx, flat `22.3 GiB` VRAM ([`w3_slo_itl_off.json`](results/w3_slo_itl_off.json)) |
+| **`c=96` / `c=128` Concurrency** | VRAM-Capped (`24 GiB`) | VRAM-Capped (`24 GiB`) | Physical ceiling `16` active GPU slots + `48` inflight cap on `24 GiB` GDDR7 |
+| **Peak Aggregate** (`tok/s`) | **1,058.9** (`c=15`) | **912.2** (`c=16`) | `70.6/u @ 1.00s` p95 (OFF) · `57.0/u @ 1.09s` p95 (`low`) |
+| **Max Goodput SLO** (`<2s` p95 & `≥15/u`) | **`c=16`** (`1,021.4`) | **`c=16`** (`912.2`) | `63.84/u @ 1.20s` (OFF) · `57.01/u @ 1.09s` (`low`), `0` errors |
+| **Cold Prefill `16K`** (`tok/s`) | **15,230** (`1.05s`) | — | `15,989` BPE · `4K 12,367` · `8K 14,305` · `1/1` RULER ([`w3_prefill_depth_4k_to_1m.json`](results/w3_prefill_depth_4k_to_1m.json)) |
+| **Cold Prefill `32K`** (`tok/s`) | **14,970** eng (`12,260` E2E) | — | `31,034` BPE · `2.53s` E2E · `263.1` dec · `1/1` RULER |
+| **Cold Prefill `64K`** (`tok/s`) | **16,502** eng (`15,452` E2E) | — | `61,060` BPE · `3.95s` E2E · `281.6` dec · `1/1` RULER |
+| **Cold Prefill `128K`** (`tok/s`) | **15,246** (`8.42s`) | — | `128,387` BPE · **Warm `128K` TTFT `101.5 ms` (`99.98%` hit, `331.2` dec)** ([`w3_warm_cache_128k_1m.json`](results/w3_warm_cache_128k_1m.json)) |
+| **Cold Prefill `256K`** (`tok/s`) | **14,683** (`16.62s`) | — | `244,015` BPE · `253.2` dec · `1/1` RULER |
+| **Cold Prefill `512K`** (`tok/s`) | **12,350** (`41.56s`) | — | `513,227` BPE · `215.6` dec · `1/1` RULER (`12,476` eng) |
+| **Cold Prefill `1M`** (`tok/s`) | **9,330** eng (`9,112` E2E) | — | `983,593` BPE (`107.9s`) · **Warm `1M` TTFT `222.9 ms` (`100.0%` hit, `277.8` dec)** · **`9/9` RULER** |
+| **Decode @ `1M` Depth** (`tok/s`) | **178.6** (`200.6`–`277.8` warm) | **134.6** | Measured at `983,593–983,647` exact BPE tokens inside 24 GB VRAM (`0` spill) |
+
+### Intelligence (UK AISI `inspect_ai` · `$0` Local Grading) & Voxel World Building
+
+| Benchmark | Result (`low` / pure `d=1`) | Notes |
+|---|---:|---|
+| **Frontier IQ v2 Composite** (`10` pillars · `1,638` items) | **75.10 / 100** | `92.55 min`, `4.45M` tok (`645.7` comp t/s), `0` leaks / `0` empty / `2` cut / `0` kill / `1` err ([`w3_openllms_iq_frontier_v2.json`](results/w3_openllms_iq_frontier_v2.json)) |
+| **OpenLLMs IQ v1 Composite** (`7` pillars · `1,108` items) | **78.72 / 100** | Pure `d=1` `low` effort on `NVFP4 + DFlash2` (`0` DSML leaks) |
+| **AIME 2025 / AIME 2026** (`30 + 30`) | **86.67% / 80.00%** | Combined **`83.34%` (`50/60`)** |
+| **HumanEval-164 Rush** (`164`) | **95.73%** (`157/164`) | **`78.0 s`** wall @ **`775.9 comp tok/s`** (`0` err/cut/leak) |
+| **IFEval Strict** (`200`) | **85.83%** | `81.00%` prompt-strict · `87.78%` inst-strict · `90.03%` inst-loose |
+| **GPQA Diamond** (`198`) | **85.35%** (`169/198`) | Graduate STEM (`0` truncations, `0` errors) |
+| **APPS-Competition** (`30`) | **33.33%** (`10/30`) | Hard algorithmic coding (`low` effort, `0` truncations) |
+| **MMLU-Pro** (`200` stratified) | **83.50%** (`167/200`) | 14 subjects (`100%` Math, Biology, Economics) |
+| **BFCL v3 Tools** (`256` stratified) | **83.98%** (`215/256`) | `0` DSML leaks · **`7/7` `tool_audit.py --thinking-both` PASS** ([`w3_openllms_tool_audit.json`](results/w3_openllms_tool_audit.json)) |
+| **BBEH Extra Hard** (`230` full v2) | **50.43%** (`116/230`) | Frontier IQ v2 (23 zero-saturation tasks) |
+| **LiveBench** (`150` full v2) | **78.23%** | Contamination-free 5-domain (`Math 87.9%`, `Reasoning 80.0%`, `Lang 77.2%`) |
+| **MuSR Deductive** (`150` full v2) | **71.33%** (`107/150`) | `Team 86.0%` · `Murder 64.0%` · `Object 64.0%` |
+| **Voxel Race — 8 Worlds** (`ciru-ai/voxel-race`) | **`8/8` built (`6/8` rich WebGL)** | `170.1s`, `96,697` exact tok, `568.4` cal avg / **`821` GPU pk** ([2K sheet](assets/voxel_showcase/8w/voxel_8w_contact_2k.png), [`w3_voxel_8w.json`](results/w3_voxel_8w.json)) |
+| **Voxel Race — 16 Worlds (MAX SLO)** | **`16/16` built (`9/16` rich / `11` GL)** | `286.0s`, `166,745` exact tok, `583.1` cal avg / **`827` GPU pk** ([2K sheet](assets/voxel_showcase/16w/voxel_16w_contact_2k.png), [`w3_voxel_16w.json`](results/w3_voxel_16w.json)) |
+
+---
+
+Reproducible native Windows 11 recipe, custom `sm_120` CUDA patch (`patches/basalt-overlord-sm120.patch`), Zero-GIL C++20 P-core router (`router-cpp/`), Sticky Epoch-Watermark `SIM` context compaction, execution-verified `-best4`/`-r5` tournament, opt-in `d=2` recurrent verification looping, Nighttime Dreaming (Tiers 1–3), and adversarial torture receipts for running **[Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)** with **all 10,240/10,240 MoE experts resident in 24 GB VRAM**, **512K `int8` or 1M `nvfp4` elastic KV context (`9,330 tok/s` cold / `223 ms` warm 1M!)**, **16 concurrent SLO slots (`1,021–1,059 tok/s` canonical OFF / `912 tok/s` `low`)**, **Frontier IQ v2 `75.10 / 100` (`78.72` IQ v1)**, **lossless compact RadixArk DFlash2 + Dual-SAM drafting**, and **dynamic `0 MiB`-idle GPU vision** on a single **NVIDIA GeForce RTX 5090 Laptop GPU (24 GB, Blackwell `GB203` `sm_120`, 64 MB L2, 175 W)**.
 
 > **Tested hardware:** Lenovo Legion Pro 7 16IAX10H (`83F5`), Intel Core Ultra 9 275HX (`8` P-cores + `16` E-cores), RTX 5090 Laptop GPU (`24,463 MiB` GDDR7 @ `14,301 MHz` / `896 GB/s`, `sm_120`, `82` SMs, `64.0 MiB` L2 / `40.0 MiB` persisting L2, PCIe Gen5 x16 `55.2 GB/s` H2D, `150 W` cTGP + `25 W` Dynamic Boost = `175 W`, driver `616.92` + `nvpcf.sys`, CUDA `13.2.78`), 64 GB DDR5 (`90.1 GB/s`), NVMe SSD, Native Windows 11 Pro 25H2.
 

@@ -28,3 +28,8 @@ __pycache__/
 *.totals.json
 *.nsys-rep
 *.sqlite
+*.mp4
+*.webm
+assets/voxel_showcase/*/worlds/
+assets/voxel_showcase/*/*_contact_5k.png
+assets/voxel_showcase/*/_raw_video/

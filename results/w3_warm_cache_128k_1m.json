@@ -1,0 +1,40 @@
+{
+  "128k": {
+    "cold": {
+      "prompt_tokens": 125226,
+      "cached_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "ttft_ms": 8753.9,
+      "decode_tok_s": 330.4,
+      "text": "The exact verified archival authorization code for depth 131072 is:\n\n**WARM-128K-9942**"
+    },
+    "warm": {
+      "prompt_tokens": 125280,
+      "cached_tokens": 125258,
+      "cache_hit_pct": 99.98,
+      "ttft_ms": 101.5,
+      "decode_tok_s": 331.2,
+      "text": "The exact verified archival authorization code for depth 131072 is:\n\n**WARM-128K-9942**\n\nSensor buoys along the outer continental shelf ridge relay salinity, dissolved oxygen, and thermocline depth telemetry every ninety seconds via directional microwave links, falling back to satellite uplinks when storm fronts occlude the microwave path."
+    },
+    "needle_hit": true
+  },
+  "1m": {
+    "cold": {
+      "prompt_tokens": 983597,
+      "cached_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "ttft_ms": 108031.9,
+      "decode_tok_s": 271.9,
+      "text": "The verified archival authorization code for depth 1005000 is **WARM-1M-9942**."
+    },
+    "warm": {
+      "prompt_tokens": 983647,
+      "cached_tokens": 983625,
+      "cache_hit_pct": 100.0,
+      "ttft_ms": 222.9,
+      "decode_tok_s": 277.8,
+      "text": "The verified archival authorization code for depth 1005000 is **WARM-1M-9942**.\n\nSensor buoys along the outer continental shelf ridge record salinity, dissolved oxygen, and thermocline depth at ninety-second intervals, relaying telemetry packets via directional microwave links whenever satellite passes are blocked by storm fronts."
+    },
+    "needle_hit": true
+  }
+}

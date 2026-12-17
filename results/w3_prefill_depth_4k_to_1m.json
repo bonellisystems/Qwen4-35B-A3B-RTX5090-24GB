@@ -1,0 +1,149 @@
+{
+  "schema": "bonelli-prefill-depth-ladder/1.0",
+  "model": "qwen4-35b-a3b",
+  "cold_rows": [
+    {
+      "target_tokens": 4096,
+      "prompt_tokens": 4025,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "ttft_s": 0.3255,
+      "ttft_ms": 325.5,
+      "prefill_tok_s": 12366.5,
+      "decode_tok_s": 291.2,
+      "needle_hit": true,
+      "snippet": "### Verified Archival Authorization Code\n\nThe exact verified archival authorization code for depth 4096 is **BLKW-4096-C7EFA7**.\n\n***\n\n### Technical Summary\n\nTh"
+    },
+    {
+      "target_tokens": 8192,
+      "prompt_tokens": 8181,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "ttft_s": 0.5719,
+      "ttft_ms": 571.9,
+      "prefill_tok_s": 14304.9,
+      "decode_tok_s": 275.4,
+      "needle_hit": true,
+      "snippet": "### Verified Archival Authorization Code\n\nThe exact verified archival authorization code for depth 8192 is:\n**BLKW-8192-E21B02**\n\n***\n\n### Technical Summary\n\nTh"
+    },
+    {
+      "target_tokens": 16384,
+      "prompt_tokens": 15989,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "ttft_s": 1.0498,
+      "ttft_ms": 1049.8,
+      "prefill_tok_s": 15230.2,
+      "decode_tok_s": 302.3,
+      "needle_hit": true,
+      "snippet": "## Verification Token\n\nThe exact verified archival authorization code for depth 16384 is:\n\n**BLKW-16384-1BC220**\n\n## Technical Summary\n\nThe archive spans five r"
+    },
+    {
+      "target_tokens": 32768,
+      "prompt_tokens": 31034,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "ttft_s": 2.5314,
+      "ttft_ms": 2531.4,
+      "prefill_tok_s": 12259.7,
+      "decode_tok_s": 263.1,
+      "needle_hit": true,
+      "snippet": "**Verified Archival Authorization Code for Depth 32768:**\nBLKW-32768-531407\n\n**Technical Summary:**\nThe archive highlights five core engineering domains: marine"
+    },
+    {
+      "target_tokens": 65536,
+      "prompt_tokens": 61060,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "ttft_s": 3.9515,
+      "ttft_ms": 3951.5,
+      "prefill_tok_s": 15452.2,
+      "decode_tok_s": 281.6,
+      "needle_hit": true,
+      "snippet": "## Verification Token\n\nThe hidden verification token embedded in the document is:\n\n**BLKW-65536-42A8FE**\n\nIt was located in the field record labeled `[FIELD REC"
+    },
+    {
+      "target_tokens": 131072,
+      "prompt_tokens": 128387,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "ttft_s": 8.4213,
+      "ttft_ms": 8421.3,
+      "prefill_tok_s": 15245.6,
+      "decode_tok_s": 303.9,
+      "needle_hit": true,
+      "snippet": "## Verification Token\n\nThe hidden verification token found in the document is:\n\n**BLKW-131072-E48E38**\n\nIt was located in the field record labeled `[FIELD RECOR"
+    },
+    {
+      "target_tokens": 262144,
+      "prompt_tokens": 244015,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "ttft_s": 16.6189,
+      "ttft_ms": 16618.9,
+      "prefill_tok_s": 14683.0,
+      "decode_tok_s": 253.2,
+      "needle_hit": true,
+      "snippet": "The hidden verification token is located in the field record embedded between sections 01836 and 01837:\n\n**BLKW-262144-B18287**\n\n---\n\n**Technical Summary (90 wo"
+    },
+    {
+      "target_tokens": 524288,
+      "prompt_tokens": 513227,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "ttft_s": 41.558,
+      "ttft_ms": 41558.0,
+      "prefill_tok_s": 12349.7,
+      "decode_tok_s": 215.6,
+      "needle_hit": true,
+      "snippet": "The verified archival authorization code for depth 524288 is **BLKW-524288-2CC401**.\n\n**Technical Summary (90 words):**\n\nThe archive spans five recurring engine"
+    },
+    {
+      "target_tokens": 1005000,
+      "prompt_tokens": 983593,
+      "cached_tokens": 0,
+      "completion_tokens": 128,
+      "ttft_s": 107.9446,
+      "ttft_ms": 107944.6,
+      "prefill_tok_s": 9112.0,
+      "decode_tok_s": 178.6,
+      "needle_hit": true,
+      "snippet": "The verified archival authorization code for depth 1005000 is **BLKW-1005000-11C3B2**.\n\n**Technical Summary (90 words):**\n\nThe archive spans five recurring engi"
+    }
+  ],
+  "warm_rows": [
+    {
+      "target_tokens": 131072,
+      "prompt_tokens": 128398,
+      "cached_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "ttft_s": 8.4498,
+      "ttft_ms": 8449.8,
+      "decode_tok_s": 248.6,
+      "needle_hit": true
+    },
+    {
+      "target_tokens": 1005000,
+      "prompt_tokens": 983604,
+      "cached_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "ttft_s": 106.6363,
+      "ttft_ms": 106636.3,
+      "decode_tok_s": 200.6,
+      "needle_hit": true
+    }
+  ],
+  "low_depth_decode_rows": [
+    {
+      "target_tokens": 1005000,
+      "prompt_tokens": 983604,
+      "cached_tokens": 0,
+      "completion_tokens": 256,
+      "ttft_ms": 107843.7,
+      "decode_tok_s": 134.6,
+      "needle_hit": true
+    }
+  ],
+  "ruler_pass": 9,
+  "ruler_total": 9
+}

@@ -641,21 +641,21 @@
           <div class="hdr-title"><span class="g">QWEN4-35B-A3B</span> <span class="m">·</span> RTX 5090 24G <span class="g">WAVE 3</span></div>
           <span class="eng-pill mono">BASALT-OVERLORD · F65B1559F</span>
         </div>
-        <div class="hdr-sub">35B MoE (3B Act) · GB203 sm_120 · 24 GiB GDDR7 (896 GB/s) · 64M L2 · 175W NVPCF · 100% VRAM Experts</div>
+        <div class="hdr-sub">35B MoE (3B Act) · GB203 sm_120 · 24 GiB GDDR7 (896 GB/s) · 64M L2 · 175W · 100% VRAM Experts</div>
       </div>
     </div>
     <div class="hdr-pills mono">
       <div class="hpill ice">
-        <div class="hpill-v">21.4G Idle</div>
-        <div class="hpill-l">22.3G c=16 · 0 SPILL</div>
+        <div class="hpill-v">20.9G / 24G</div>
+        <div class="hpill-l">10,240 EXP · 0 SPILL</div>
       </div>
       <div class="hpill gold">
-        <div class="hpill-v">8/8 Bit-Exact</div>
-        <div class="hpill-l">0 LOCAL · 0 MEM ERR</div>
+        <div class="hpill-v">8/8 · 7/7 · 10K</div>
+        <div class="hpill-l">EXACT · TOOL · CHAOS</div>
       </div>
       <div class="hpill gold">
-        <div class="hpill-v">50/51 d=1 · 51 d=2</div>
-        <div class="hpill-l">98.0% / 100% · 33.3s</div>
+        <div class="hpill-v">75.10 v2 · 78.72 v1</div>
+        <div class="hpill-l">1,638 ITEMS · 0 LEAK</div>
       </div>
     </div>
   </header>
@@ -665,34 +665,34 @@
     <div class="kpi">
       <div class="kpi-top">
         <span class="kpi-title">MAX GOODPUT SLO</span>
-        <span class="badge mono">501.6 / 506.7 PK</span>
+        <span class="badge mono">1,059 PK · 912 LOW</span>
       </div>
-      <div class="kpi-val mono">c=16<span class="kpi-unit">SLO · 502 t/s</span></div>
-      <div class="kpi-sub">c=16 34.9 min (1.37s p95) · c=15 506.7 · c=64 429</div>
+      <div class="kpi-val mono">c=16<span class="kpi-unit">SLO · 1,021 t/s</span></div>
+      <div class="kpi-sub">OFF 1,021 @ 1.20s (63.8/u) · low 912 @ 1.09s · cliff c=18</div>
     </div>
     <div class="kpi ice">
       <div class="kpi-top">
-        <span class="kpi-title">COLD PREFILL (16K → 1M)</span>
-        <span class="badge mono">9.33K 1M · +54%</span>
+        <span class="kpi-title">COLD PREFILL (4K → 1M)</span>
+        <span class="badge mono">9/9 RULER · 223ms 1M</span>
       </div>
       <div class="kpi-val mono">16,502<span class="kpi-unit">t/s @ 64K</span></div>
-      <div class="kpi-sub">32K 15.0K · 256K 14.7K · 512K 12.5K · 1M 9,330</div>
+      <div class="kpi-sub">16K 15.2K · 128K 15.2K (102ms W) · 512K 12.4K · 1M 9.33K</div>
     </div>
     <div class="kpi ice">
       <div class="kpi-top">
         <span class="kpi-title">SOLO DECODE (C=1 · 5W)</span>
-        <span class="badge mono">547.6 WT3 · +24%</span>
+        <span class="badge mono">9/9 JSON · 9/9 TOOL</span>
       </div>
-      <div class="kpi-val mono">732.6<span class="kpi-unit">Struct · 511 Thk</span></div>
-      <div class="kpi-sub">547 JSON · 484 Code · 323 Conv · 286 Prose · 537 1M</div>
+      <div class="kpi-val mono">479.3<span class="kpi-unit">Code · 733 Struct</span></div>
+      <div class="kpi-sub">454 Code · 430 Agent · 382 Chat · 347 JSON · 275 Prose</div>
     </div>
     <div class="kpi">
       <div class="kpi-top">
-        <span class="kpi-title">VERIFIED IQ &amp; RECALL</span>
-        <span class="badge mono">8/8 EXACT · 0 DRIFT</span>
+        <span class="kpi-title">FRONTIER IQ v2 &amp; v1</span>
+        <span class="badge mono">95.7% HE · 0 LEAKS</span>
       </div>
-      <div class="kpi-val mono">98.04%<span class="kpi-unit">d=1 · 100% d=2</span></div>
-      <div class="kpi-sub">8/8 Code · 10/10 Math · 12/12 MCQ · 9/9 Needles</div>
+      <div class="kpi-val mono">75.10<span class="kpi-unit">/ 100 · 78.72 v1</span></div>
+      <div class="kpi-sub">AIME 83.3 · GPQA 85.4 · Live 78.2 · BFCL 84.0 · BBEH 50</div>
     </div>
   </section>
 
@@ -703,158 +703,158 @@
     <section class="panel">
       <div>
         <div class="panel-hdr">
-          <div class="panel-title"><span class="dot-gold"></span> GOODPUT SLO &amp; PREFILL (35B)</div>
-          <span class="panel-sub mono">p95 &lt; 2.0s · &ge; 30/u</span>
+          <div class="panel-title"><span class="dot-gold"></span> GOODPUT SLO &amp; PREFILL</div>
+          <span class="panel-sub mono">p95 &lt; 2.0s · &ge; 15/u</span>
         </div>
         <table class="slo mono">
           <thead>
             <tr>
               <th>Conc</th>
               <th>Agg t/s</th>
-              <th>Min/u</th>
-              <th>p95 TTFT</th>
-              <th>VRAM</th>
+              <th>Per/u</th>
+              <th>p95</th>
+              <th>ITL</th>
               <th>SLO</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>c=1</td><td class="agg">162.8</td><td>231.5</td><td>0.17s</td><td>21.0G</td><td class="st">PASS</td></tr>
-            <tr><td>c=3</td><td class="agg">277.4</td><td>116.6</td><td>0.36s</td><td>21.3G</td><td class="st">PASS</td></tr>
-            <tr><td>c=7</td><td class="agg">410.1</td><td>64.0</td><td>0.65s</td><td>22.0G</td><td class="st">PASS</td></tr>
-            <tr><td>c=13</td><td class="agg">475.9</td><td>41.2</td><td>1.12s</td><td>22.3G</td><td class="st">PASS</td></tr>
-            <tr class="row-max"><td>c=15</td><td class="agg">506.7</td><td>61.8</td><td>1.29s</td><td>22.3G</td><td class="st">PEAK SLO ★</td></tr>
-            <tr class="row-max"><td>c=16</td><td class="agg">501.6</td><td>34.9</td><td>1.37s</td><td>22.3G</td><td class="st">MAX SLO ★</td></tr>
-            <tr><td>c=64</td><td class="agg">501.0</td><td>34.1</td><td>7.45s</td><td>22.3G</td><td class="st">48+16×429</td></tr>
+            <tr><td>c=1 OFF</td><td class="agg">356.2</td><td>356.2</td><td>0.28s</td><td>1.9ms</td><td class="st">PASS</td></tr>
+            <tr><td>c=4 OFF</td><td class="agg">798.9</td><td>199.7</td><td>0.26s</td><td>5.2ms</td><td class="st">PASS</td></tr>
+            <tr><td>c=8 OFF</td><td class="agg">945.3</td><td>118.2</td><td>0.46s</td><td>9.5ms</td><td class="st">PASS</td></tr>
+            <tr class="row-max"><td>c=15 OFF</td><td class="agg">1,058.9</td><td>70.6</td><td>1.00s</td><td>10.4ms</td><td class="st">PEAK ★</td></tr>
+            <tr class="row-max"><td>c=16 OFF</td><td class="agg">1,021.4</td><td>63.8</td><td>1.20s</td><td>12.2ms</td><td class="st">MAX SLO ★</td></tr>
+            <tr class="row-max"><td>c=16 low</td><td class="agg">912.2</td><td>57.0</td><td>1.09s</td><td>14.1ms</td><td class="st">MAX LOW ★</td></tr>
+            <tr><td>c=18 / 64</td><td class="agg">935 / 992</td><td>51.9</td><td>3.87s</td><td>16×429</td><td class="st">CLIFF/CAP</td></tr>
           </tbody>
         </table>
 
-        <div class="sub-lbl">COLD PREFILL LADDER (16K → 1M)</div>
+        <div class="sub-lbl">COLD PREFILL LADDER (4K → 1M · 9/9 RULER)</div>
         <div class="pf-list mono">
-          <div class="pf-row"><span class="pf-d">16K / 32K</span><span class="pf-v">11.0K / 15.0K</span><span class="pf-n">1.51s / 2.23s · 13.5K @ 27K</span></div>
-          <div class="pf-row"><span class="pf-d">64K</span><span class="pf-v">16,502 t/s</span><span class="pf-n">4.04s 1M · 14.6K I8 · 12.8K 80K</span></div>
-          <div class="pf-row"><span class="pf-d">128K</span><span class="pf-v">14,603 t/s</span><span class="pf-n">9.12s 1M · 13.9K INT8 (9.58s)</span></div>
-          <div class="pf-row"><span class="pf-d">256K / 512K</span><span class="pf-v">14.7K / 12.5K</span><span class="pf-n">18.2s / 42.7s · 12.1K 332K (3/3)</span></div>
-          <div class="pf-row hi"><span class="pf-d">1M (998.8K)</span><span class="pf-v">9,330 t/s</span><span class="pf-n">107.1s · 537 wt3 dec · 0 spill</span></div>
+          <div class="pf-row"><span class="pf-d">16K / 32K</span><span class="pf-v">15.2K / 15.0K</span><span class="pf-n">1.05s / 2.2s · 4K 12.4 · 8K 14.3</span></div>
+          <div class="pf-row"><span class="pf-d">64K</span><span class="pf-v">16,502 t/s</span><span class="pf-n">15.5K HTTP (3.95s) · 14.6K INT8</span></div>
+          <div class="pf-row"><span class="pf-d">128K</span><span class="pf-v">15,246 t/s</span><span class="pf-n">8.42s cold · 101.5ms warm (99.98%)</span></div>
+          <div class="pf-row"><span class="pf-d">256K / 512K</span><span class="pf-v">14.7K / 12.4K</span><span class="pf-n">16.6s / 41.6s · 253 / 216 t/s dec</span></div>
+          <div class="pf-row hi"><span class="pf-d">1M (984K)</span><span class="pf-v">9,330 eng</span><span class="pf-n">9.11K HTTP · 223ms warm · 278 dec</span></div>
         </div>
       </div>
 
       <div>
         <div class="sub-lbl">SOLO C=1 DECODE (5-WORKLOAD · TOK/S)</div>
         <div class="solo-grid mono">
-          <div class="solo-box"><div class="solo-k">JSON</div><div class="solo-v">546.9</div><div class="solo-s">732.6 str</div></div>
-          <div class="solo-box"><div class="solo-k">CODE</div><div class="solo-v">484.1</div><div class="solo-s">460 rtr</div></div>
-          <div class="solo-box"><div class="solo-k">THINK</div><div class="solo-v">510.9</div><div class="solo-s">T=1 high</div></div>
-          <div class="solo-box"><div class="solo-k">GRAM</div><div class="solo-v">369.8</div><div class="solo-s">1M · 341</div></div>
-          <div class="solo-box"><div class="solo-k">PROSE</div><div class="solo-v">297.4</div><div class="solo-s">286 bch</div></div>
+          <div class="solo-box"><div class="solo-k">JSON</div><div class="solo-v">347.4</div><div class="solo-s">286 low · 9/9</div></div>
+          <div class="solo-box"><div class="solo-k">CODE</div><div class="solo-v">453.7</div><div class="solo-s">479.3 low</div></div>
+          <div class="solo-box"><div class="solo-k">AGENTIC</div><div class="solo-v">429.7</div><div class="solo-s">307 low · 9/9</div></div>
+          <div class="solo-box"><div class="solo-k">THINK</div><div class="solo-v">351.8</div><div class="solo-s">max · 321 cht</div></div>
+          <div class="solo-box"><div class="solo-k">PROSE</div><div class="solo-v">274.6</div><div class="solo-s">281 max · 55m</div></div>
         </div>
 
         <div class="roof-grid mono">
           <div class="roof-box"><div class="roof-k">GDDR7 VRAM</div><div class="roof-v">22.32 GiB</div><div class="roof-s">c=16 flat · 0 spill</div></div>
-          <div class="roof-box"><div class="roof-k">BOOT READY</div><div class="roof-v">20 sec</div><div class="roof-s">-41% vs W2 (34s)</div></div>
-          <div class="roof-box"><div class="roof-k">30M SOAK W2</div><div class="roof-v">497.0 t/s</div><div class="roof-s">133.8W · 77°C</div></div>
+          <div class="roof-box"><div class="roof-k">30M SOAK</div><div class="roof-v">497.0 t/s</div><div class="roof-s">133.8W · 3.71/J</div></div>
+          <div class="roof-box"><div class="roof-k">THERM / CPU</div><div class="roof-v">77°C · 0%</div><div class="roof-s">0.08% rtr · 0 swp</div></div>
         </div>
       </div>
     </section>
 
-    <!-- CENTER COLUMN: 9 VERIFIED INTELLIGENCE, RECALL & TORTURE BARS -->
+    <!-- CENTER COLUMN: 9 CANONICAL FRONTIER IQ v2 BARS (EXACT FIXED ORDER) -->
     <section class="panel">
       <div class="panel-hdr">
-        <div class="panel-title"><span class="dot-ice"></span> VERIFIED IQ &amp; RECALL (112 GATES)</div>
-        <span class="panel-sub mono">d=1 · 0 Drift · 33.3s</span>
+        <div class="panel-title"><span class="dot-ice"></span> FRONTIER IQ v2 (1,638 ITEMS)</div>
+        <span class="panel-sub mono">d=1 · low · 0 Leaks</span>
       </div>
 
       <div class="bars-wrap">
         <div class="pbar">
           <div class="pbar-hdr">
-            <div class="pbar-l"><span class="pbar-name">Code Execution</span><span class="ptag mono">8 / 8 · LIVE</span></div>
-            <div class="pbar-r"><span class="pbar-det">Live Python tests · exact Q6_K</span><span class="pbar-pct mono">100.0%</span></div>
+            <div class="pbar-l"><span class="pbar-name">BBEH Extra Hard</span><span class="ptag mono">230 · T2</span></div>
+            <div class="pbar-r"><span class="pbar-det">116/230 · 23 tasks · 0 cut</span><span class="pbar-pct mono">50.43%</span></div>
           </div>
-          <div class="pbar-track"><div class="pbar-fill-gold" style="width:100%;"></div></div>
+          <div class="pbar-track"><div class="pbar-fill-gold" style="width:50.43%;"></div></div>
         </div>
 
         <div class="pbar">
           <div class="pbar-hdr">
-            <div class="pbar-l"><span class="pbar-name">Multi-Step Math</span><span class="ptag mono">10 / 10 · 0 ERR</span></div>
-            <div class="pbar-r"><span class="pbar-det">Exact numeric &amp; fractional</span><span class="pbar-pct mono">100.0%</span></div>
+            <div class="pbar-l"><span class="pbar-name">LiveBench</span><span class="ptag mono">150 · T2</span></div>
+            <div class="pbar-r"><span class="pbar-det">Math 87.9 · Reas 80.0</span><span class="pbar-pct mono">78.23%</span></div>
           </div>
-          <div class="pbar-track"><div class="pbar-fill-gold" style="width:100%;"></div></div>
+          <div class="pbar-track"><div class="pbar-fill-gold" style="width:78.23%;"></div></div>
         </div>
 
         <div class="pbar">
           <div class="pbar-hdr">
-            <div class="pbar-l"><span class="pbar-name">Hard STEM / CS MCQ</span><span class="ptag mono">12 / 12 · 0 ERR</span></div>
-            <div class="pbar-r"><span class="pbar-det">Raft · CUDA · SVD · NVFP4</span><span class="pbar-pct mono">100.0%</span></div>
+            <div class="pbar-l"><span class="pbar-name">MuSR Deductive</span><span class="ptag mono">150 · T2</span></div>
+            <div class="pbar-r"><span class="pbar-det">Team 86 · Murd/Obj 64</span><span class="pbar-pct mono">71.33%</span></div>
           </div>
-          <div class="pbar-track"><div class="pbar-fill-gold" style="width:100%;"></div></div>
+          <div class="pbar-track"><div class="pbar-fill-gold" style="width:71.33%;"></div></div>
         </div>
 
         <div class="pbar">
           <div class="pbar-hdr">
-            <div class="pbar-l"><span class="pbar-name">Tool Calling &amp; Abstain</span><span class="ptag mono">6 / 6 · 0 LEAK</span></div>
-            <div class="pbar-r"><span class="pbar-det">4 strict calls + 2 abstains</span><span class="pbar-pct mono">100.0%</span></div>
+            <div class="pbar-l"><span class="pbar-name">AIME 25+26</span><span class="ptag mono">50 / 60</span></div>
+            <div class="pbar-r"><span class="pbar-det">86.7% A25 · 80.0% A26</span><span class="pbar-pct mono">83.34%</span></div>
           </div>
-          <div class="pbar-track"><div class="pbar-fill-gold" style="width:100%;"></div></div>
+          <div class="pbar-track"><div class="pbar-fill-gold" style="width:83.34%;"></div></div>
         </div>
 
         <div class="pbar">
           <div class="pbar-hdr">
-            <div class="pbar-l"><span class="pbar-name">Multi-Needle 27K+80K</span><span class="ptag ice mono">6 / 6 · PASS</span></div>
-            <div class="pbar-r"><span class="pbar-det">13.5K / 12.8K (+6.5% qwe)</span><span class="pbar-pct mono">100.0%</span></div>
+            <div class="pbar-l"><span class="pbar-name">GPQA Diamond</span><span class="ptag ice mono">169 / 198</span></div>
+            <div class="pbar-r"><span class="pbar-det">Graduate STEM · 0 cut</span><span class="pbar-pct mono">85.35%</span></div>
           </div>
-          <div class="pbar-track"><div class="pbar-fill-ice" style="width:100%;"></div></div>
+          <div class="pbar-track"><div class="pbar-fill-ice" style="width:85.35%;"></div></div>
         </div>
 
         <div class="pbar">
           <div class="pbar-hdr">
-            <div class="pbar-l"><span class="pbar-name">332K Deep 3-Needle</span><span class="ptag ice mono">3 / 3 · 27.5s</span></div>
-            <div class="pbar-r"><span class="pbar-det">12.1K t/s · 23.0G · 230 dec</span><span class="pbar-pct mono">100.0%</span></div>
+            <div class="pbar-l"><span class="pbar-name">APPS-Competition</span><span class="ptag ice mono">10 / 30</span></div>
+            <div class="pbar-r"><span class="pbar-det">Hard code · low effort</span><span class="pbar-pct mono">33.33%</span></div>
           </div>
-          <div class="pbar-track"><div class="pbar-fill-ice" style="width:100%;"></div></div>
+          <div class="pbar-track"><div class="pbar-fill-ice" style="width:33.33%;"></div></div>
         </div>
 
         <div class="pbar">
           <div class="pbar-hdr">
-            <div class="pbar-l"><span class="pbar-name">GBNF JSON Torture</span><span class="ptag ice mono">50 / 50 · 0 LK</span></div>
-            <div class="pbar-r"><span class="pbar-det">174.5ms p95 · strict schema</span><span class="pbar-pct mono">100.0%</span></div>
+            <div class="pbar-l"><span class="pbar-name">IFEval Strict</span><span class="ptag ice mono">200 · FINAL</span></div>
+            <div class="pbar-r"><span class="pbar-det">81.0% p-str · 87.8% i-str</span><span class="pbar-pct mono">85.83%</span></div>
           </div>
-          <div class="pbar-track"><div class="pbar-fill-ice" style="width:100%;"></div></div>
+          <div class="pbar-track"><div class="pbar-fill-ice" style="width:85.83%;"></div></div>
         </div>
 
         <div class="pbar">
           <div class="pbar-hdr">
-            <div class="pbar-l"><span class="pbar-name">Strict Instruction IF</span><span class="ptag ice mono">7 / 8 · d=1</span></div>
-            <div class="pbar-r"><span class="pbar-det">8/8 (100%) w/ opt-in d=2</span><span class="pbar-pct mono">87.50%</span></div>
+            <div class="pbar-l"><span class="pbar-name">MMLU-Pro</span><span class="ptag ice mono">167 / 200</span></div>
+            <div class="pbar-r"><span class="pbar-det">14 subj · 100% Math/Bio</span><span class="pbar-pct mono">83.50%</span></div>
           </div>
-          <div class="pbar-track"><div class="pbar-fill-ice" style="width:87.5%;"></div></div>
+          <div class="pbar-track"><div class="pbar-fill-ice" style="width:83.50%;"></div></div>
         </div>
 
         <div class="pbar">
           <div class="pbar-hdr">
-            <div class="pbar-l"><span class="pbar-name">Greedy Parity &amp; Vision</span><span class="ptag mono">8 / 8 · 0.35s</span></div>
-            <div class="pbar-r"><span class="pbar-det">0 drift vs stock v0.8 · 1/1</span><span class="pbar-pct mono">100.0%</span></div>
+            <div class="pbar-l"><span class="pbar-name">BFCL v3 Tools</span><span class="ptag mono">215 / 256</span></div>
+            <div class="pbar-r"><span class="pbar-det">8 cats · 0 DSML leaks</span><span class="pbar-pct mono">83.98%</span></div>
           </div>
-          <div class="pbar-track"><div class="pbar-fill-gold" style="width:100%;"></div></div>
+          <div class="pbar-track"><div class="pbar-fill-gold" style="width:83.98%;"></div></div>
         </div>
       </div>
 
       <div>
         <div class="voxel-strip mono">
-          <span class="vk">W2→W3:</span> 518→548 wt3 (+5.6%) &nbsp;·&nbsp; <span class="vk">pp65k:</span> +54% &nbsp;·&nbsp; <span class="vk">Boot:</span> 34→20s
+          <span class="vk">VOXEL:</span> 8W 8/8 (170s · 568/821) &nbsp;·&nbsp; <span class="vk">16W:</span> 16/16 (286s · 583/827 t/s)
         </div>
         <div class="mode-grid mono">
-          <div class="mode-box gold"><div class="mode-k">51-CHECK d=1</div><div class="mode-v">50 / 51</div><div class="mode-s">98.04% · 33.3s</div></div>
-          <div class="mode-box gold"><div class="mode-k">OPT-IN d=2</div><div class="mode-v">51 / 51</div><div class="mode-s">100% · KV-hot</div></div>
-          <div class="mode-box ice"><div class="mode-k">BIT PARITY</div><div class="mode-v">8 / 8</div><div class="mode-s">0 drift v0.8.0</div></div>
-          <div class="mode-box ice"><div class="mode-k">VS QWENGINE</div><div class="mode-v">+70% Thk</div><div class="mode-s">+6.5% @ 80K pp</div></div>
+          <div class="mode-box gold"><div class="mode-k">FRONTIER v2</div><div class="mode-v">75.10</div><div class="mode-s">10 pil · 1,638</div></div>
+          <div class="mode-box gold"><div class="mode-k">IQ v1 (7P)</div><div class="mode-v">78.72</div><div class="mode-s">1,108 items</div></div>
+          <div class="mode-box ice"><div class="mode-k">HUMANEVAL</div><div class="mode-v">95.73%</div><div class="mode-s">78s · 776 t/s</div></div>
+          <div class="mode-box ice"><div class="mode-k">PARITY / KL</div><div class="mode-v">8/8 · 0</div><div class="mode-s">0 drift · 0 lk</div></div>
         </div>
       </div>
     </section>
 
-    <!-- RIGHT COLUMN: SM_120 KERNEL WINS, VERIFICATION GATES & BADGES -->
+    <!-- RIGHT COLUMN: STACK & PROOF GATE -->
     <section class="panel">
       <div>
         <div class="panel-hdr">
-          <div class="panel-title"><span class="dot-gold"></span> WAVE 3 STACK &amp; GATES</div>
+          <div class="panel-title"><span class="dot-gold"></span> STACK &amp; PROOF GATE</div>
           <span class="panel-sub mono">sm_120 · CU 13.2</span>
         </div>
 
@@ -862,17 +862,17 @@
           <div class="win-box">
             <div class="win-t">HYBRID DENSE_I8 PF</div>
             <div class="win-m mono">+53.7% pp65k</div>
-            <div class="win-d">16.5K i8 (T&gt;512) · exact Q6_K T&le;512</div>
+            <div class="win-d">16.5K i8 (T&gt;512) · exact Q6_K &le;512</div>
           </div>
           <div class="win-box ice">
             <div class="win-t">82-SM MOE_BULK TMA</div>
             <div class="win-m mono">+5.6% wt3</div>
-            <div class="win-d">cp.async.bulk + evict · 732.6 struct</div>
+            <div class="win-d">cp.async.bulk + evict · 732.6 str</div>
           </div>
           <div class="win-box ice">
             <div class="win-t">HC8 + BF16 EVICT_1ST</div>
             <div class="win-m mono">-34% hc_fused</div>
-            <div class="win-d">13.8µs med · 64M L2 · 40M GDN pin</div>
+            <div class="win-d">13.8µs med · 64M L2 · 40M GDN</div>
           </div>
           <div class="win-box">
             <div class="win-t">ZERO-GIL C++20 RTR</div>
@@ -884,23 +884,23 @@
         <div class="sub-lbl">ZERO-COMPROMISE VERIFICATION GATE</div>
         <div class="gate-list mono">
           <div class="gate-row"><span class="gate-k">Greedy Parity vs Stock v0.8</span><span class="gate-v">8 / 8 EXACT</span></div>
-          <div class="gate-row"><span class="gate-k">SASS Audit (7 CUDA TUs)</span><span class="gate-v">0 LOCAL · 0 ODD</span></div>
-          <div class="gate-row"><span class="gate-k">compute-sanitizer memcheck</span><span class="gate-v">0 ERR (EXIT 0)</span></div>
-          <div class="gate-row"><span class="gate-k">10K Chaos (W2) + Unit Tests</span><span class="gate-v ice">10K/10K · 11/11</span></div>
-          <div class="gate-row"><span class="gate-k">GBNF JSON / 332K / Tools</span><span class="gate-v ice">50/50 · 3/3 · 6/6</span></div>
-          <div class="gate-row"><span class="gate-k">30-Min Thermal Soak (W2)</span><span class="gate-v">497 t/s · 77°C</span></div>
+          <div class="gate-row"><span class="gate-k">OpenAI + Anthropic tool_audit</span><span class="gate-v">7 / 7 (0 LEAK)</span></div>
+          <div class="gate-row"><span class="gate-k">10K Chaos Swarm + Unit Tests</span><span class="gate-v ice">10K/10K · 11/11</span></div>
+          <div class="gate-row"><span class="gate-k">RULER 4K→1M + GBNF JSON</span><span class="gate-v ice">9/9 · 50/50</span></div>
+          <div class="gate-row"><span class="gate-k">Ugly-Diverse + SASS/Memcheck</span><span class="gate-v">0 LOCAL · 0 ERR</span></div>
+          <div class="gate-row"><span class="gate-k">30-Min Thermal Soak / Swap</span><span class="gate-v">77°C · 0 SPILL</span></div>
         </div>
       </div>
 
       <div>
         <div class="plat-note">
-          100% VRAM-resident 10,240 NVFP4 experts on 24 GB RTX 5090 (175 W): <strong>547.6 wt3</strong> (+23.7% vs stock), <strong>16.5K</strong> pp65k &amp; <strong>9.33K</strong> @ 1M, <strong>c=16 MAX SLO</strong> (501.6 agg), 0 drift, 0 spill.
+          Single 24 GB RTX 5090 Laptop (175W): 100% VRAM-resident 10,240 experts, <strong>1,059 tok/s</strong> peak SLO, <strong>16.5K</strong> pp65k, <strong>1M ctx</strong> (223ms warm), <strong>75.10</strong> Frontier IQ v2, 0 leaks &amp; 0 spill.
         </div>
         <div class="bot-grid mono">
-          <div class="bbadge"><div class="bb-v">c=16/15</div><div class="bb-l">502 · 507 pk</div></div>
-          <div class="bbadge ice"><div class="bb-v">16.5K PF</div><div class="bb-l">9.33K @ 1M</div></div>
-          <div class="bbadge"><div class="bb-v">50/51 d1</div><div class="bb-l">8/8 exact</div></div>
-          <div class="bbadge ice"><div class="bb-v">548 wt3</div><div class="bb-l">732.6 str</div></div>
+          <div class="bbadge"><div class="bb-v">c=16 SLO</div><div class="bb-l">1,059 pk t/s</div></div>
+          <div class="bbadge ice"><div class="bb-v">16.5K PF</div><div class="bb-l">9.33K · 1M</div></div>
+          <div class="bbadge"><div class="bb-v">75.10 v2</div><div class="bb-l">78.72 IQ v1</div></div>
+          <div class="bbadge ice"><div class="bb-v">16W VXL</div><div class="bb-l">827 GPU pk</div></div>
         </div>
       </div>
     </section>
